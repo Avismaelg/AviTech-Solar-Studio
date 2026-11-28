@@ -1,6 +1,6 @@
 # Matriz de trazabilidad RF → pruebas
 
-Fuente: ERS Apéndice B y criterios de aceptación de §3.2. Columna «Prueba automatizada»: ruta del test cuando exista; `—` si todavía no existe. Estado a 2026-11-28: motor con 118 pruebas en verde (`engine/tests/`); RF-01 a RF-06 implementados en el motor, sin UI.
+Fuente: ERS Apéndice B y criterios de aceptación de §3.2. Columna «Prueba automatizada»: ruta del test cuando exista; `—` si todavía no existe. Estado a 2026-11-28: motor con 145 pruebas en verde (`engine/tests/`); RF-01 a RF-06 implementados en el motor, sin UI.
 
 | RF | Nombre | Etapa | Caso | Criterio verificable (de la ERS) | Prueba automatizada | Estado |
 |---|---|---|---|---|---|---|
@@ -8,7 +8,7 @@ Fuente: ERS Apéndice B y criterios de aceptación de §3.2. Columna «Prueba au
 | RF-02 | Levantamiento adaptativo | 1 | CP-01 | Híbrido con generador exige transferencia y cargas críticas; on-grid sin respaldo no exige batería | `engine/tests/test_survey.py` (híbrido con generador exige transferencia y cargas críticas; on-grid sin respaldo no exige batería; lógica de tres estados; validación por catálogo) | Parcial — catálogo `draft` sin revisión `[PENDIENTE]`; falta UI |
 | RF-03 | Evidencia y procedencia | 1 | CP-01 | Editar medición conserva valor previo; evidencia inaccesible genera alerta | `engine/tests/test_evidence_measurements.py` (historial, evidencia borrada o alterada, tipos de archivo, procedencia) | Parcial — motor; falta UI |
 | RF-04 | Facturación | 1 | CP-02 | Facturas del mismo período no se suman; meses ausentes se informan | `engine/tests/test_invoices.py` (mismo período rechazado y no sumado, huecos informados sin rellenar, días reales, solapes → no calculable, CSV todo o nada) | Parcial — motor; falta UI |
-| RF-05 | Cargas y perfiles | 1 | CP-02 | 2 cargas × 1 kW × 3 h = 6 kWh; el perfil integra el total | `engine/tests/test_loads.py` (6 kWh, potencia instalada aparte de la energía, no calculable sin cargas) | Parcial — falta perfil horario CSV/estimado y UI |
+| RF-05 | Cargas y perfiles | 1 | CP-02 | 2 cargas × 1 kW × 3 h = 6 kWh; el perfil integra el total | `engine/tests/test_loads.py`, `engine/tests/test_profiles.py` (6 kWh; perfil de día tipo que integra el total; CSV con zona horaria, resolución, unidad y convención; huecos sin rellenar; cambio de horario) | Parcial — motor; falta UI |
 | RF-06 | Diagnóstico | 1 | — | Tierra sin verificar bloquea la aprobación; diferencia entre fases pide revisión | `engine/tests/test_diagnosis.py` (tierra sin verificar bloquea, diferencia entre fases → solicitud de revisión, lectura aislada, corriente > interruptor) | Parcial — sin umbrales normativos `[PENDIENTE]`; falta UI |
 | RF-07 | Geometría de techo | 2 | CP-03 | 10×8 m − 2×3 m = 74 m²; solapes no se restan dos veces | — | Pendiente |
 | RF-08 | Catálogo trazable | 2 | CP-05 | Equipo sin Voc o sin rango MPPT queda fuera de la selección; editar crea revisión | — | Pendiente |

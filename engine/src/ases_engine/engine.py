@@ -8,7 +8,7 @@ import sqlite3
 from collections.abc import Callable
 from pathlib import Path
 
-from . import contract, diagnosis, evidence, invoices, loads, measurements, projects, survey
+from . import contract, diagnosis, evidence, invoices, loads, measurements, profiles, projects, survey
 from .context import Context
 from .db import connect, migrate, transaction
 from .errors import EngineError
@@ -34,6 +34,10 @@ HANDLERS: dict[str, Handler] = {
     "survey.requirements": survey.requirements,
     "load.add": loads.add,
     "load.list": loads.list_,
+    "load.set_schedule": profiles.set_schedule,
+    "profile.import_csv": profiles.import_csv,
+    "profile.list": profiles.list_,
+    "calc.estimated_profile": profiles.calc_estimated_profile,
     "invoice.add": invoices.add,
     "invoice.list": invoices.list_,
     "invoice.import_csv": invoices.import_csv,

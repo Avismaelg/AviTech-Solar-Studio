@@ -192,6 +192,57 @@
         "notes": { "type": ["string", "null"], "maxLength": 4000 }
       }
     },
+    "load.set_schedule": {
+      "type": "object",
+      "required": ["load_id", "windows"],
+      "additionalProperties": false,
+      "properties": {
+        "load_id": { "$ref": "#/$defs/uuid" },
+        "windows": {
+          "type": "array",
+          "maxItems": 48,
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "additionalProperties": false,
+            "properties": {
+              "from": { "type": "string", "pattern": "^\\d{2}:\\d{2}$" },
+              "to": { "type": "string", "pattern": "^\\d{2}:\\d{2}$" }
+            }
+          }
+        },
+        "reason": { "type": ["string", "null"], "maxLength": 1000 }
+      }
+    },
+    "profile.import_csv": {
+      "type": "object",
+      "required": ["project_id", "source_path", "timezone", "resolution_minutes", "quantity", "unit",
+                   "timestamp_convention", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": { "$ref": "#/$defs/uuid" },
+        "source_path": { "type": "string", "minLength": 1, "maxLength": 1024 },
+        "name": { "type": ["string", "null"], "maxLength": 200 },
+        "timezone": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "resolution_minutes": { "enum": [5, 10, 15, 30, 60] },
+        "quantity": { "enum": ["power", "energy"] },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "timestamp_convention": { "enum": ["interval_start", "interval_end"] },
+        "provenance": { "enum": ["measured", "documentary"] }
+      }
+    },
+    "profile.list": {
+      "type": "object",
+      "required": ["project_id"],
+      "additionalProperties": false,
+      "properties": { "project_id": { "$ref": "#/$defs/uuid" } }
+    },
+    "calc.estimated_profile": {
+      "type": "object",
+      "required": ["project_id"],
+      "additionalProperties": false,
+      "properties": { "project_id": { "$ref": "#/$defs/uuid" } }
+    },
     "load.list": {
       "type": "object",
       "required": ["project_id"],

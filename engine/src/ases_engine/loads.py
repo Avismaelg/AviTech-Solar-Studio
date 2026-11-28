@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
 import uuid
 
@@ -28,8 +29,9 @@ LOAD_ENERGY_SOURCES = [
 
 
 def _to_api(row: sqlite3.Row) -> dict:
+    windows = row["operating_windows"]
     return {"load_id": row["id"], "project_id": row["project_id"], **{c: row[c] for c in _COLUMNS},
-            "created_at": row["created_at"]}
+            "operating_windows": json.loads(windows) if windows else None, "created_at": row["created_at"]}
 
 
 def add(ctx: Context, params: dict) -> dict:

@@ -184,7 +184,7 @@ def duplicate(ctx: Context, params: dict) -> dict:
         )
 
     load_cols = ["name", "power_w", "quantity", "hours_per_day", "utilization_factor", "simultaneity_factor",
-                 "phase", "criticality", "provenance", "notes"]
+                 "phase", "criticality", "provenance", "notes", "operating_windows"]
     for load in ctx.conn.execute("SELECT * FROM loads WHERE project_id = ? ORDER BY rowid", (source_id,)).fetchall():
         ctx.conn.execute(
             f"INSERT INTO loads (id, project_id, {', '.join(load_cols)}, created_at)"
