@@ -11,7 +11,7 @@ Aplicación de escritorio (Windows 11 x64, local, offline) para convertir un lev
 
 ## Estado
 
-2026-11-28: Etapa 1 completa en el motor, sin UI (`engine/`): contrato JSON v1, SQLite con migraciones, RF-01 a RF-06 (RF-02 con catálogo de levantamiento `engine/src/ases_engine/rules/survey_catalog.json` en borrador; RF-06 sin umbrales normativos; RF-05 con perfil medido CSV y perfil estimado de día tipo). Falta: todo el shell Tauri + React. ADR-0001 aprobada; ADR-0002 (el motor es dueño de la persistencia, transporte JSON Lines) en estado Propuesta.
+2026-11-28: Etapa 1 completa en el motor, sin UI (`engine/`): contrato JSON v1, SQLite con migraciones, RF-01 a RF-06 (RF-02 con catálogo de levantamiento `engine/src/ases_engine/rules/survey_catalog.json` en borrador; RF-06 sin umbrales normativos; RF-05 con perfil medido CSV y perfil estimado de día tipo). Shell Tauri + React iniciado (`app/`): proyectos, levantamiento, cargas y perfil, facturas y diagnóstico. Falta en la UI: evidencias e importación CSV (necesitan el diálogo de archivos) e historial de mediciones. ADR-0001 aprobada; ADR-0002 (el motor es dueño de la persistencia, transporte JSON Lines) en estado Propuesta.
 
 ## Reglas no negociables (ERS + instrucciones de ejecución)
 
@@ -41,4 +41,10 @@ Motor (desde la raíz del repo; venv del proyecto en `.venv`, Python 3.12.10):
 - Dependencias fijadas: `engine/requirements.lock` (instalar con `pip install -r`)
 - Contrato v1: `engine/src/ases_engine/contracts/v1/*.schema.json`; migraciones: `engine/src/ases_engine/migrations/NNNN_*.sql` (nunca editar una ya publicada; añadir otra)
 
-Rust: `%USERPROFILE%\.cargo\bin` (rustc 1.100.1, toolchain MSVC). Compilar con `CARGO_BUILD_JOBS=2` por la RAM. Shell Tauri: `[PENDIENTE]`.
+Shell de escritorio (`app/`, Tauri 2 + React 19 + TypeScript + Vite). Rust está en `%USERPROFILE%\.cargo\bin` (rustc 1.100.1, toolchain MSVC), que no está en el PATH de Git Bash; compilar con `CARGO_BUILD_JOBS=2` por la RAM.
+
+- Dependencias: `cd app; npm install`
+- Comprobar tipos y compilar la UI: `cd app; npm run build`
+- Pruebas del puente Rust↔motor (lanzan el motor real): `cd app\src-tauri; cargo test`
+- Ejecutar en desarrollo: `cd app; npm run tauri dev`. En compilaciones de depuración el shell usa `.venv` y `engine/src` del repositorio; en *release* exige `ASES_ENGINE_PYTHON`/`ASES_ENGINE_SRC` hasta que exista el motor empaquetado (RNF-13, `[PENDIENTE]`).
+- Datos locales de la app: carpeta de datos de Tauri (`%APPDATA%\com.avitech.ases\workspace`).

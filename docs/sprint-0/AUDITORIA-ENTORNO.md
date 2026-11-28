@@ -19,6 +19,7 @@ Fecha: 2026-11-28. Comprobado con comandos en la máquina de desarrollo; nada de
 | Visual Studio Build Tools (C++ / MSVC, Windows SDK) | Enlazador que exige Rust MSVC | **Instalado** el 2026-11-28 con winget: Build Tools 2022 17.14.45 (`C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools`), componente VC.Tools.x86.x64 y Windows SDK 10.0.26100.0, verificados con vswhere |
 | pvlib, NumPy, SciPy, Pandas, Pint, Shapely, jsonschema, pytest | Motor de ingeniería | **Instalado** el 2026-11-28 con aprobación en `.venv` (Python 3.12.10) desde PyPI; versiones exactas en `engine/requirements.lock` |
 | pytest-cov | Medir cobertura de ramas (RNF-11) | `[PENDIENTE]` aprobación |
+| Paquetes npm del shell (`app/package.json`) | Tauri CLI y API, React, Vite, TypeScript | **Instalado** el 2026-11-28 con aprobación: `create-tauri-app` (plantilla react-ts) + `npm install`, 28 paquetes, 0 vulnerabilidades según `npm audit`; versiones fijadas en `app/package-lock.json` |
 | GitHub CLI (`gh`) | PR y CI desde terminal | Opcional |
 
 ## Recursos de la máquina
