@@ -1,11 +1,12 @@
 import { FormEvent, useState } from "react";
-import { asEngineError, call, CalcResult, EngineError, Invoice, Msg, useQuery } from "../api";
+import { asEngineError, call, CalcResult, EngineError, Invoice, Msg, pickFile, useQuery } from "../api";
 import { CalcResultView } from "../components/CalcResultView";
 import { ErrorBox, Warnings } from "../components/Messages";
 import { compact, numberOrNull, requiredNumber, textOrNull } from "../components/form";
 import { formatValue, label } from "../labels";
+import { EvidenceSelect } from "./EvidenceView";
 
-const empty = { previous: "", current: "", kwh: "", demand: "", reading: "", tariff: "", charges: "", currency: "DOP" };
+const empty = { previous: "", current: "", kwh: "", demand: "", reading: "", tariff: "", charges: "", currency: "DOP", evidence: "" };
 
 function AddInvoice({ projectId, onAdded }: { projectId: string; onAdded: (w: Msg[]) => void }) {
   const [f, setF] = useState(empty);
@@ -27,6 +28,7 @@ function AddInvoice({ projectId, onAdded }: { projectId: string; onAdded: (w: Ms
         tariff_code: textOrNull(f.tariff),
         charges_total: charges,
         currency: charges === null ? null : textOrNull(f.currency),
+        evidence_id: textOrNull(f.evidence),
       }));
       setF(empty);
       onAdded(warnings);
@@ -52,6 +54,7 @@ function AddInvoice({ projectId, onAdded }: { projectId: string; onAdded: (w: Ms
       <label>Tarifa (código)<input value={f.tariff} onChange={set("tariff")} /></label>
       <label>Importe total<input inputMode="decimal" value={f.charges} onChange={set("charges")} /></label>
       <label>Moneda (ISO 4217)<input maxLength={3} value={f.currency} onChange={set("currency")} /></label>
+      <EvidenceSelect projectId={projectId} value={f.evidence} onChange={(v) => setF({ ...f, evidence: v })} />
       <ErrorBox error={error} />
       <div className="actions"><button type="submit">Agregar factura</button></div>
     </form>
@@ -63,6 +66,25 @@ export function Invoices({ projectId, readOnly }: { projectId: string; readOnly:
   const [warnings, setWarnings] = useState<Msg[]>([]);
   const [calc, setCalc] = useState<CalcResult>();
   const [calcError, setCalcError] = useState<EngineError>();
+
+  const [importError, setImportError] = useState<EngineError>();
+  const [imported, setImported] = useState<number>();
+
+  async function importCsv() {
+    setImportError(undefined);
+    setImported(undefined);
+    try {
+      const path = await pickFile("CSV de facturas (UTF-8)", ["csv"]);
+      if (path === null) return;
+      const { data, warnings } = await call<{ imported: number }>("invoice.import_csv", { project_id: projectId, source_path: path });
+      setImported(data.imported);
+      setWarnings(warnings);
+      setCalc(undefined);
+      reload();
+    } catch (err) {
+      setImportError(asEngineError(err));
+    }
+  }
 
   async function summarize() {
     setCalcError(undefined);
@@ -98,7 +120,18 @@ export function Invoices({ projectId, readOnly }: { projectId: string; readOnly:
           </table>
         )
       )}
-      <div className="actions"><button onClick={summarize}>Calcular resumen de facturación</button></div>
+      <div className="actions">
+        <button onClick={summarize}>Calcular resumen de facturación</button>
+        {!readOnly && <button className="secondary" onClick={importCsv}>Importar facturas (CSV)</button>}
+        {!readOnly && (
+          <span className="muted">
+            Columnas: previous_reading_date, current_reading_date, energy_kwh y opcionales demand_kw, reading_type,
+            tariff_code, charges_total, currency, notes. Punto decimal. Si una fila falla, no se importa nada.
+          </span>
+        )}
+      </div>
+      {imported !== undefined && <p className="msg msg-ok">Importadas {imported} facturas.</p>}
+      <ErrorBox error={importError} />
       <ErrorBox error={calcError} />
       {calc && <CalcResultView result={calc} />}
       {!readOnly && <AddInvoice projectId={projectId} onAdded={(w) => { setWarnings(w); setCalc(undefined); reload(); }} />}

@@ -1,0 +1,40 @@
+name: app
+
+on:
+  push:
+    paths: ["app/**", "engine/**", ".github/workflows/app.yml"]
+  pull_request:
+    paths: ["app/**", "engine/**", ".github/workflows/app.yml"]
+
+jobs:
+  shell:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+      - name: Engine dependencies
+        run: python -m pip install -r engine/requirements.lock
+      - name: UI tests and build
+        working-directory: app
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Rust bridge tests against the real engine
+        working-directory: app/src-tauri
+        shell: pwsh
+        run: |
+          $env:ASES_ENGINE_PYTHON = (Get-Command python).Source
+          $env:ASES_ENGINE_SRC = (Resolve-Path ../../engine/src).Path
+          cargo test

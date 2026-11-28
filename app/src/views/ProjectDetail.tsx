@@ -3,6 +3,7 @@ import { asEngineError, call, EngineError, Project, useQuery } from "../api";
 import { ErrorBox } from "../components/Messages";
 import { label } from "../labels";
 import { Diagnosis } from "./Diagnosis";
+import { EvidenceView } from "./EvidenceView";
 import { Invoices } from "./Invoices";
 import { Loads } from "./Loads";
 import { ProjectData } from "./ProjectData";
@@ -11,6 +12,7 @@ import { Survey } from "./Survey";
 const TABS = [
   ["data", "Datos del proyecto"],
   ["survey", "Levantamiento"],
+  ["evidence", "Evidencias"],
   ["loads", "Cargas"],
   ["invoices", "Facturas"],
   ["diagnosis", "Diagnóstico"],
@@ -79,6 +81,7 @@ export function ProjectDetail({ projectId, onBack, onOpen }:
       </nav>
       {tab === "data" && <ProjectData key={p.updated_at} project={p} onSaved={reload} />}
       {tab === "survey" && <Survey projectId={projectId} readOnly={readOnly} />}
+      {tab === "evidence" && <EvidenceView projectId={projectId} readOnly={readOnly} />}
       {tab === "loads" && <Loads projectId={projectId} readOnly={readOnly} />}
       {tab === "invoices" && <Invoices projectId={projectId} readOnly={readOnly} />}
       {tab === "diagnosis" && <Diagnosis projectId={projectId} />}

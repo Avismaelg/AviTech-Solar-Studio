@@ -1,8 +1,9 @@
 import { FormEvent, ReactNode, useState } from "react";
-import { asEngineError, call, EngineError, Msg, Provenance, SurveyField, SurveyRequirements, useQuery } from "../api";
+import { asEngineError, call, EngineError, MeasurementHistory, Msg, Provenance, SurveyField, SurveyRequirements, useQuery } from "../api";
 import { ErrorBox, Warnings } from "../components/Messages";
 import { compact, requiredNumber, textOrNull } from "../components/form";
 import { formatValue, label } from "../labels";
+import { EvidenceSelect } from "./EvidenceView";
 
 const PROVENANCES: Provenance[] = ["measured", "documentary", "estimated", "unknown"];
 
@@ -15,6 +16,7 @@ function RecordForm({ projectId, field, onDone }: { projectId: string; field: Su
   const [instrument, setInstrument] = useState("");
   const [operator, setOperator] = useState("");
   const [reason, setReason] = useState("");
+  const [evidenceId, setEvidenceId] = useState("");
   const [error, setError] = useState<EngineError>();
 
   async function submit(e: FormEvent) {
@@ -28,7 +30,7 @@ function RecordForm({ projectId, field, onDone }: { projectId: string; field: Su
       const { warnings } = await call("measurement.record", compact({
         project_id: projectId, parameter: field.key, provenance: prov, ...valuePart,
         measured_at: textOrNull(measuredAt), method: textOrNull(method),
-        instrument: textOrNull(instrument), operator: textOrNull(operator),
+        instrument: textOrNull(instrument), operator: textOrNull(operator), evidence_id: textOrNull(evidenceId),
       }));
       onDone(warnings);
     } catch (err) {
@@ -69,6 +71,7 @@ function RecordForm({ projectId, field, onDone }: { projectId: string; field: Su
           <label>Operador<input value={operator} onChange={(e) => setOperator(e.target.value)} /></label>
         </>
       )}
+      {prov !== "unknown" && <EvidenceSelect projectId={projectId} value={evidenceId} onChange={setEvidenceId} />}
       <ErrorBox error={error} />
       <div className="actions"><button type="submit">Guardar dato</button></div>
     </form>
@@ -90,6 +93,7 @@ const VIRTUAL_HINT: Record<string, string> = {
 export function Survey({ projectId, readOnly }: { projectId: string; readOnly: boolean }) {
   const { result, error, reload } = useQuery<SurveyRequirements>("survey.requirements", { project_id: projectId }, [projectId]);
   const [open, setOpen] = useState<string>();
+  const [historyOf, setHistoryOf] = useState<string>();
   const [lastWarnings, setLastWarnings] = useState<Msg[]>([]);
 
   if (error) return <ErrorBox error={error} />;
@@ -115,7 +119,11 @@ export function Survey({ projectId, readOnly }: { projectId: string; readOnly: b
             <tbody>
               {req.fields.filter((f) => f.section === s).map((f) => (
                 <FieldRow key={f.key} f={f} isOpen={open === f.key} readOnly={readOnly}
-                          onToggle={() => setOpen(open === f.key ? undefined : f.key)}>
+                          onToggle={() => setOpen(open === f.key ? undefined : f.key)}
+                          historyOpen={historyOf === f.key}
+                          onHistory={() => setHistoryOf(historyOf === f.key ? undefined : f.key)}
+                          history={<History field={f} readOnly={readOnly}
+                                            onCorrected={(w) => { setLastWarnings(w); reload(); }} />}>
                   <RecordForm projectId={projectId} field={f}
                               onDone={(w) => { setLastWarnings(w); setOpen(undefined); reload(); }} />
                 </FieldRow>
@@ -128,8 +136,9 @@ export function Survey({ projectId, readOnly }: { projectId: string; readOnly: b
   );
 }
 
-function FieldRow({ f, isOpen, readOnly, onToggle, children }:
-  { f: SurveyField; isOpen: boolean; readOnly: boolean; onToggle: () => void; children: ReactNode }) {
+function FieldRow({ f, isOpen, readOnly, onToggle, children, historyOpen, onHistory, history }:
+  { f: SurveyField; isOpen: boolean; readOnly: boolean; onToggle: () => void; children: ReactNode;
+    historyOpen: boolean; onHistory: () => void; history: ReactNode }) {
   const status = f.status === "unknown" ? `Desconocido: ${(f.unknown_reasons ?? []).filter(Boolean).join("; ")}` : label(f.status);
   const missing = f.required === true && f.status === "missing";
   return (
@@ -140,11 +149,111 @@ function FieldRow({ f, isOpen, readOnly, onToggle, children }:
         <td><span className={`status status-${f.status}`}>{status}</span></td>
         <td>{f.status === "recorded" ? formatValue(f.value, f.unit) : "—"}</td>
         <td>
-          {f.kind === "virtual" ? <span className="muted">{VIRTUAL_HINT[f.key]}</span>
-            : !readOnly && <button className="secondary" onClick={onToggle}>{isOpen ? "Cerrar" : "Registrar"}</button>}
+          {f.kind === "virtual" ? <span className="muted">{VIRTUAL_HINT[f.key]}</span> : (
+            <div className="actions">
+              {!readOnly && <button className="secondary" onClick={onToggle}>{isOpen ? "Cerrar" : "Registrar"}</button>}
+              {f.measurement_ids.length > 0 && (
+                <button className="secondary" onClick={onHistory}>
+                  {historyOpen ? "Ocultar historial" : `Historial (${f.measurement_ids.length})`}
+                </button>
+              )}
+            </div>
+          )}
         </td>
       </tr>
       {isOpen && <tr><td colSpan={5}>{children}</td></tr>}
+      {historyOpen && <tr><td colSpan={5}>{history}</td></tr>}
     </>
+  );
+}
+
+function versionValue(v: MeasurementHistory["versions"][number]): string {
+  if (v.provenance === "unknown") return `Desconocido (${v.unknown_reason ?? "sin motivo"})`;
+  return v.value !== null ? formatValue(v.value, v.unit) : formatValue(v.value_text);
+}
+
+/** Every reading of a field with its full, immutable version history (RF-03). */
+function History({ field, readOnly, onCorrected }: { field: SurveyField; readOnly: boolean; onCorrected: (w: Msg[]) => void }) {
+  return (
+    <div className="history">
+      {field.measurement_ids.map((id) => (
+        <ReadingHistory key={id} id={id} field={field} readOnly={readOnly} onCorrected={onCorrected} />
+      ))}
+    </div>
+  );
+}
+
+function ReadingHistory({ id, field, readOnly, onCorrected }:
+  { id: string; field: SurveyField; readOnly: boolean; onCorrected: (w: Msg[]) => void }) {
+  const { result, error, reload } = useQuery<MeasurementHistory>("measurement.history", { measurement_id: id }, [id]);
+  const [value, setValue] = useState("");
+  const [reason, setReason] = useState("");
+  const [correctError, setCorrectError] = useState<EngineError>();
+  const [correcting, setCorrecting] = useState(false);
+  if (error) return <ErrorBox error={error} />;
+  if (!result) return <p className="muted">Cargando…</p>;
+  const versions = result.data.versions;
+  const current = versions[versions.length - 1];
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setCorrectError(undefined);
+    try {
+      const patch = field.kind === "quantity" ? { value: requiredNumber(value, field.label) } : { value_text: textOrNull(value) };
+      const { warnings } = await call("measurement.correct", { measurement_id: id, change_reason: reason.trim(), ...patch });
+      setCorrecting(false);
+      setValue("");
+      setReason("");
+      reload();
+      onCorrected(warnings);
+    } catch (err) {
+      setCorrectError(asEngineError(err));
+    }
+  }
+
+  return (
+    <div className="card">
+      <table className="list">
+        <thead>
+          <tr><th>Versión</th><th>Valor</th><th>Procedencia</th><th>Fecha de medición</th><th>Método / instrumento</th><th>Motivo del cambio</th><th>Registrada</th></tr>
+        </thead>
+        <tbody>
+          {versions.map((v) => (
+            <tr key={v.version}>
+              <td>v{v.version} {v === current && <span className="badge">vigente</span>}</td>
+              <td>{versionValue(v)}</td>
+              <td>{label(v.provenance)}</td>
+              <td>{v.measured_at ?? "—"}</td>
+              <td>{[v.method, v.instrument].filter(Boolean).join(" · ") || "—"}</td>
+              <td>{v.change_reason ?? "—"}</td>
+              <td>{new Date(v.recorded_at).toLocaleString("es-DO")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {!readOnly && current.provenance !== "unknown" && (correcting ? (
+        <form className="record-form" onSubmit={submit}>
+          <label>Valor corregido{field.kind === "quantity" && current.unit ? ` (${current.unit})` : ""}
+            {field.options ? (
+              <select required value={value} onChange={(e) => setValue(e.target.value)}>
+                <option value="">Seleccione…</option>
+                {field.options.map((o) => <option key={o} value={o}>{label(o)}</option>)}
+              </select>
+            ) : <input required value={value} onChange={(e) => setValue(e.target.value)} />}
+          </label>
+          <label className="wide">Motivo de la corrección<input required value={reason} onChange={(e) => setReason(e.target.value)} /></label>
+          <ErrorBox error={correctError} />
+          <div className="actions">
+            <button type="submit">Guardar corrección</button>
+            <button type="button" className="secondary" onClick={() => setCorrecting(false)}>Cancelar</button>
+          </div>
+        </form>
+      ) : (
+        <div className="actions">
+          <button className="secondary" onClick={() => setCorrecting(true)}>Corregir valor</button>
+          <span className="muted">La versión anterior se conserva.</span>
+        </div>
+      ))}
+    </div>
   );
 }

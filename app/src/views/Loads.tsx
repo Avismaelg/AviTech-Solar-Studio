@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { asEngineError, call, CalcResult, EngineError, Load, useQuery } from "../api";
+import { asEngineError, call, CalcResult, EngineError, Load, pickFile, ProfileSummary, useQuery } from "../api";
 import { CalcResultView } from "../components/CalcResultView";
 import { ErrorBox } from "../components/Messages";
 import { compact, numberOrNull, requiredNumber, textOrNull } from "../components/form";
@@ -144,6 +144,7 @@ export function Loads({ projectId, readOnly }: { projectId: string; readOnly: bo
       <ErrorBox error={calcError} />
       {calc && <CalcResultView result={calc} />}
       {!readOnly && <AddLoad projectId={projectId} onAdded={() => { setCalc(undefined); reload(); }} />}
+      <MeasuredProfiles projectId={projectId} readOnly={readOnly} />
     </div>
   );
 }
@@ -165,5 +166,95 @@ function LoadRow({ l, editing, readOnly, onToggle, onSaved }:
       </tr>
       {editing && <tr><td colSpan={9}><ScheduleEditor load={l} onSaved={onSaved} /></td></tr>}
     </>
+  );
+}
+
+function MeasuredProfiles({ projectId, readOnly }: { projectId: string; readOnly: boolean }) {
+  const { result, error, reload } = useQuery<{ profiles: ProfileSummary[] }>("profile.list", { project_id: projectId }, [projectId]);
+  const [f, setF] = useState({ name: "", timezone: "America/Santo_Domingo", resolution: "60", quantity: "power", unit: "kW",
+                               convention: "interval_start", provenance: "measured" });
+  const [importError, setImportError] = useState<EngineError>();
+  const [warnings, setWarnings] = useState<string[]>([]);
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+
+  async function importCsv() {
+    setImportError(undefined);
+    setWarnings([]);
+    try {
+      const path = await pickFile("CSV de perfil (timestamp,value)", ["csv"]);
+      if (path === null) return;
+      const res = await call<ProfileSummary>("profile.import_csv", compact({
+        project_id: projectId, source_path: path, name: textOrNull(f.name), timezone: f.timezone.trim(),
+        resolution_minutes: Number(f.resolution), quantity: f.quantity, unit: f.unit.trim(),
+        timestamp_convention: f.convention, provenance: f.provenance,
+      }));
+      setWarnings(res.warnings.map((w) => w.message));
+      reload();
+    } catch (err) {
+      setImportError(asEngineError(err));
+    }
+  }
+
+  return (
+    <section className="card">
+      <h3>Perfiles medidos</h3>
+      {!readOnly && (
+        <div className="form-grid">
+          <label>Nombre<input value={f.name} placeholder="nombre del archivo" onChange={set("name")} /></label>
+          <label>Zona horaria (IANA)<input value={f.timezone} onChange={set("timezone")} /></label>
+          <label>Resolución
+            <select value={f.resolution} onChange={set("resolution")}>
+              {["5", "10", "15", "30", "60"].map((r) => <option key={r} value={r}>{r} min</option>)}
+            </select>
+          </label>
+          <label>Magnitud
+            <select value={f.quantity} onChange={(e) => setF({ ...f, quantity: e.target.value, unit: e.target.value === "power" ? "kW" : "kWh" })}>
+              <option value="power">Potencia media del intervalo</option>
+              <option value="energy">Energía del intervalo</option>
+            </select>
+          </label>
+          <label>Unidad<input value={f.unit} onChange={set("unit")} /></label>
+          <label>La marca de tiempo indica
+            <select value={f.convention} onChange={set("convention")}>
+              <option value="interval_start">Inicio del intervalo</option>
+              <option value="interval_end">Fin del intervalo</option>
+            </select>
+          </label>
+          <label>Procedencia
+            <select value={f.provenance} onChange={set("provenance")}>
+              <option value="measured">{label("measured")}</option>
+              <option value="documentary">{label("documentary")}</option>
+            </select>
+          </label>
+          <div className="actions">
+            <button onClick={importCsv}>Elegir CSV e importar</button>
+            <span className="muted">Encabezado exacto «timestamp,value»; marcas ISO 8601; punto decimal. Los huecos no se rellenan.</span>
+          </div>
+        </div>
+      )}
+      <ErrorBox error={importError} />
+      {warnings.length > 0 && <div className="msg msg-warning"><ul>{warnings.map((w, i) => <li key={i}>{w}</li>)}</ul></div>}
+      <ErrorBox error={error} />
+      {result && (result.data.profiles.length === 0 ? <p className="muted">Sin perfiles medidos.</p> : (
+        <table className="list">
+          <thead><tr><th>Perfil</th><th>Período (UTC)</th><th>Resolución</th><th>Intervalos</th><th>Días cubiertos</th><th>Energía</th><th>Promedio diario</th><th>Pico (media del intervalo)</th><th>Huecos</th></tr></thead>
+          <tbody>
+            {result.data.profiles.map((p) => (
+              <tr key={p.profile_id}>
+                <td>{p.name}<div className="muted">{p.source_filename} · {p.timezone}</div></td>
+                <td>{p.first_interval_start_utc} → {p.last_interval_end_utc}</td>
+                <td>{p.resolution_minutes} min</td>
+                <td>{p.interval_count}</td>
+                <td>{formatValue(p.covered_days)}</td>
+                <td>{formatValue(p.total_energy_kwh, "kWh")}</td>
+                <td>{formatValue(p.average_daily_energy_kwh, "kWh/d")}</td>
+                <td>{formatValue(p.peak_interval_average_power_kw, "kW")}</td>
+                <td>{p.gaps.length === 0 ? "Ninguno" : `${p.gaps.length} (${p.gaps.reduce((s, g) => s + g.missing_intervals, 0)} intervalos)`}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ))}
+    </section>
   );
 }

@@ -171,3 +171,61 @@ export type SurveyRequirements = {
   indeterminate: string[];
   fields: SurveyField[];
 };
+
+export type Evidence = {
+  evidence_id: string;
+  kind: "photo" | "plan" | "invoice" | "document";
+  original_name: string;
+  media_type: string;
+  size_bytes: number;
+  sha256: string;
+  description: string | null;
+  added_at: string;
+  availability: "available" | "missing" | "corrupted";
+};
+
+export type MeasurementVersion = {
+  version: number;
+  value: number | null;
+  value_text: string | null;
+  unit: string | null;
+  measured_at: string | null;
+  method: string | null;
+  instrument: string | null;
+  operator: string | null;
+  provenance: Provenance;
+  unknown_reason: string | null;
+  evidence_id: string | null;
+  notes: string | null;
+  change_reason: string | null;
+  recorded_at: string;
+};
+
+export type MeasurementHistory = { measurement_id: string; parameter: string; versions: MeasurementVersion[] };
+
+export type ProfileSummary = {
+  profile_id: string;
+  name: string;
+  timezone: string;
+  resolution_minutes: number;
+  source_quantity: "power" | "energy";
+  source_unit: string;
+  timestamp_convention: "interval_start" | "interval_end";
+  source_filename: string;
+  provenance: string;
+  interval_count: number;
+  first_interval_start_utc: string;
+  last_interval_end_utc: string;
+  covered_days: number;
+  total_energy_kwh: number;
+  average_daily_energy_kwh: number;
+  peak_interval_average_power_kw: number;
+  gaps: { from: string; to: string; missing_intervals: number }[];
+};
+
+/** Native file picker (tauri-plugin-dialog). Returns null when the user cancels. */
+export async function pickFile(name: string, extensions: string[]): Promise<string | null> {
+  const { open } = await import("@tauri-apps/plugin-dialog");
+  const selected = await open({ multiple: false, directory: false, filters: [{ name, extensions }] });
+  return typeof selected === "string" ? selected : null;
+}
