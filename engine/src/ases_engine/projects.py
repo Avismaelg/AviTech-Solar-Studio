@@ -192,6 +192,15 @@ def duplicate(ctx: Context, params: dict) -> dict:
             (str(uuid.uuid4()), new_id, *(load[c] for c in load_cols), now),
         )
 
+    inv_cols = ["previous_reading_date", "current_reading_date", "energy_kwh", "demand_kw", "reading_type",
+                "tariff_code", "charges_total", "currency", "notes"]
+    for inv in ctx.conn.execute("SELECT * FROM invoices WHERE project_id = ?", (source_id,)).fetchall():
+        ctx.conn.execute(
+            f"INSERT INTO invoices (id, project_id, {', '.join(inv_cols)}, evidence_id, created_at)"
+            f" VALUES (?, ?, {', '.join('?' for _ in inv_cols)}, ?, ?)",
+            (str(uuid.uuid4()), new_id, *(inv[c] for c in inv_cols), evidence_map.get(inv["evidence_id"]), now),
+        )
+
     project = to_api(fetch(ctx.conn, new_id))
     audit(ctx.conn, "project", new_id, "duplicate", new=project, reason=f"Duplicado de {source_id}")
     return project

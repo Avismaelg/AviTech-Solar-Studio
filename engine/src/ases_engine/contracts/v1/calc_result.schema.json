@@ -31,7 +31,8 @@
     "errors": { "type": "array", "items": { "$ref": "#/$defs/message" } },
     "constraints": { "type": "array", "items": { "type": "string", "minLength": 1 } },
     "status": { "enum": ["valid", "preliminary", "not_computable"] },
-    "created_at": { "type": "string", "minLength": 1 }
+    "created_at": { "type": "string", "minLength": 1 },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } }
   },
   "allOf": [
     {
@@ -48,6 +49,20 @@
     }
   ],
   "$defs": {
+    "finding": {
+      "type": "object",
+      "required": ["finding_id", "code", "severity", "message", "cause", "evidence_request", "details"],
+      "additionalProperties": false,
+      "properties": {
+        "finding_id": { "$ref": "#/$defs/uuid" },
+        "code": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "severity": { "enum": ["info", "warning", "blocking"] },
+        "message": { "type": "string", "minLength": 1 },
+        "cause": { "type": "string", "minLength": 1 },
+        "evidence_request": { "type": "boolean" },
+        "details": { "type": "object" }
+      }
+    },
     "uuid": {
       "type": "string",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"

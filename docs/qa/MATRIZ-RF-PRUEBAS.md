@@ -1,15 +1,15 @@
 # Matriz de trazabilidad RF → pruebas
 
-Fuente: ERS Apéndice B y criterios de aceptación de §3.2. Columna «Prueba automatizada»: ruta del test cuando exista; `—` si todavía no existe. Estado a 2026-11-28: motor con 53 pruebas en verde (`engine/tests/`); RF-02, RF-04 y RF-06 sin implementar.
+Fuente: ERS Apéndice B y criterios de aceptación de §3.2. Columna «Prueba automatizada»: ruta del test cuando exista; `—` si todavía no existe. Estado a 2026-11-28: motor con 91 pruebas en verde (`engine/tests/`); RF-02 sin implementar.
 
 | RF | Nombre | Etapa | Caso | Criterio verificable (de la ERS) | Prueba automatizada | Estado |
 |---|---|---|---|---|---|---|
 | RF-01 | Expediente y versiones | 1 | CP-01 | Dos proyectos persisten separados tras reabrir; duplicar da nuevo UUID | `engine/tests/test_projects.py` (CP-01 con reapertura, duplicado, archivo, búsqueda, auditoría, revisión aprobada inmutable) | Parcial — motor; falta UI |
 | RF-02 | Levantamiento adaptativo | 1 | CP-01 | Híbrido con generador exige transferencia y cargas críticas; on-grid sin respaldo no exige batería | — | Pendiente |
 | RF-03 | Evidencia y procedencia | 1 | CP-01 | Editar medición conserva valor previo; evidencia inaccesible genera alerta | `engine/tests/test_evidence_measurements.py` (historial, evidencia borrada o alterada, tipos de archivo, procedencia) | Parcial — motor; falta UI |
-| RF-04 | Facturación | 1 | CP-02 | Facturas del mismo período no se suman; meses ausentes se informan | — | Pendiente |
+| RF-04 | Facturación | 1 | CP-02 | Facturas del mismo período no se suman; meses ausentes se informan | `engine/tests/test_invoices.py` (mismo período rechazado y no sumado, huecos informados sin rellenar, días reales, solapes → no calculable, CSV todo o nada) | Parcial — motor; falta UI |
 | RF-05 | Cargas y perfiles | 1 | CP-02 | 2 cargas × 1 kW × 3 h = 6 kWh; el perfil integra el total | `engine/tests/test_loads.py` (6 kWh, potencia instalada aparte de la energía, no calculable sin cargas) | Parcial — falta perfil horario CSV/estimado y UI |
-| RF-06 | Diagnóstico | 1 | — | Tierra sin verificar bloquea la aprobación; diferencia entre fases pide revisión | — | Pendiente |
+| RF-06 | Diagnóstico | 1 | — | Tierra sin verificar bloquea la aprobación; diferencia entre fases pide revisión | `engine/tests/test_diagnosis.py` (tierra sin verificar bloquea, diferencia entre fases → solicitud de revisión, lectura aislada, corriente > interruptor) | Parcial — sin umbrales normativos `[PENDIENTE]`; falta UI |
 | RF-07 | Geometría de techo | 2 | CP-03 | 10×8 m − 2×3 m = 74 m²; solapes no se restan dos veces | — | Pendiente |
 | RF-08 | Catálogo trazable | 2 | CP-05 | Equipo sin Voc o sin rango MPPT queda fuera de la selección; editar crea revisión | — | Pendiente |
 | RF-09 | Distribución de módulos | 2 | CP-03 | Ningún módulo invade obstáculos ni bordes | — | Pendiente |

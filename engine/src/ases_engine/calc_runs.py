@@ -32,7 +32,10 @@ def finish(
     warnings: list[dict],
     errors: list[dict],
     constraints: list[str],
+    findings: list[dict] | None = None,
 ) -> dict:
+    """Build, validate and persist a run. Findings (RF-06) are stored with status 'open' and
+    supersede the project's earlier open findings of the same method."""
     if errors:
         status, outputs = "not_computable", []
     elif assumptions or warnings or any(i.get("provenance") in ("estimated", "unknown") for i in inputs):
@@ -55,6 +58,8 @@ def finish(
         "status": status,
         "created_at": utcnow(),
     }
+    if findings is not None:
+        result["findings"] = [{"finding_id": str(uuid.uuid4()), **f} for f in findings]
     validate_calc_result(result)
     ctx.conn.execute(
         "INSERT INTO calc_runs (id, project_id, method_id, method_version, engine_version, input_hash, status,"
@@ -62,4 +67,18 @@ def finish(
         (result["run_id"], project_id, method["id"], method["version"], __version__, result["input_hash"],
          status, json.dumps(result, ensure_ascii=False, sort_keys=True), result["created_at"]),
     )
+    if findings is not None:
+        ctx.conn.execute(
+            "UPDATE findings SET status = 'superseded' WHERE project_id = ? AND status = 'open'"
+            " AND run_id IN (SELECT id FROM calc_runs WHERE method_id = ? AND id <> ?)",
+            (project_id, method["id"], result["run_id"]),
+        )
+        for f in result["findings"]:
+            ctx.conn.execute(
+                "INSERT INTO findings (id, run_id, project_id, code, severity, message, cause, evidence_request,"
+                " details_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (f["finding_id"], result["run_id"], project_id, f["code"], f["severity"], f["message"], f["cause"],
+                 int(f["evidence_request"]), json.dumps(f["details"], ensure_ascii=False, sort_keys=True),
+                 result["created_at"]),
+            )
     return result

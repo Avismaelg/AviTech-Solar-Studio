@@ -8,7 +8,7 @@ import sqlite3
 from collections.abc import Callable
 from pathlib import Path
 
-from . import contract, evidence, loads, measurements, projects
+from . import contract, diagnosis, evidence, invoices, loads, measurements, projects
 from .context import Context
 from .db import connect, migrate, transaction
 from .errors import EngineError
@@ -32,7 +32,12 @@ HANDLERS: dict[str, Handler] = {
     "measurement.history": measurements.history,
     "load.add": loads.add,
     "load.list": loads.list_,
+    "invoice.add": invoices.add,
+    "invoice.list": invoices.list_,
+    "invoice.import_csv": invoices.import_csv,
     "calc.load_energy": loads.calc_daily_energy,
+    "calc.billing_summary": invoices.calc_summary,
+    "calc.diagnosis": diagnosis.calc_diagnosis,
 }
 
 DB_FILENAME = "ases.sqlite"

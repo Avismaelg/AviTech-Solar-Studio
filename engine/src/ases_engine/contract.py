@@ -73,6 +73,11 @@ def validate_request(request: object) -> None:
         )
 
 
+def param_violations(command: str, params: object) -> list[dict]:
+    """Validate params of a known command without an envelope (used by importers)."""
+    return _violations(_params_validator(command), params)
+
+
 def validate_calc_result(result: dict) -> None:
     violations = _violations(_validator("calc_result"), result)
     if violations:

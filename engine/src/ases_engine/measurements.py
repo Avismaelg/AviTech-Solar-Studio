@@ -60,13 +60,7 @@ def _validate(ctx: Context, project_id: str, v: dict) -> None:
     if prov == "documentary" and not v.get("evidence_id"):
         ctx.warn("missing_evidence", "Dato documental sin evidencia asociada.")
     if v.get("evidence_id"):
-        row = evidence.fetch(ctx.conn, project_id, v["evidence_id"])
-        if evidence.availability(ctx.workspace, row) != "available":
-            raise EngineError(
-                "evidence_unavailable",
-                "La evidencia indicada no está disponible; no puede respaldar el dato.",
-                {"evidence_id": v["evidence_id"]},
-            )
+        evidence.require_available(ctx, project_id, v["evidence_id"])
 
 
 def _insert_version(conn: sqlite3.Connection, measurement_id: str, version: int, v: dict, reason: str | None) -> None:

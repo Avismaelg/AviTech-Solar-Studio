@@ -135,6 +135,16 @@ def availability(workspace: Path, row: sqlite3.Row) -> str:
         return "missing"
 
 
+def require_available(ctx: Context, project_id: str, evidence_id: str) -> None:
+    row = fetch(ctx.conn, project_id, evidence_id)
+    if availability(ctx.workspace, row) != "available":
+        raise EngineError(
+            "evidence_unavailable",
+            "La evidencia indicada no está disponible; no puede respaldar el dato.",
+            {"evidence_id": evidence_id},
+        )
+
+
 def to_api(ctx: Context, row: sqlite3.Row) -> dict:
     return {
         "evidence_id": row["id"],
