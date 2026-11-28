@@ -46,7 +46,7 @@ def add(ctx: Context, params: dict) -> dict:
 
 
 def _rows(conn: sqlite3.Connection, project_id: str) -> list[sqlite3.Row]:
-    return conn.execute("SELECT * FROM loads WHERE project_id = ? ORDER BY created_at, id", (project_id,)).fetchall()
+    return conn.execute("SELECT * FROM loads WHERE project_id = ? ORDER BY rowid", (project_id,)).fetchall()
 
 
 def list_(ctx: Context, params: dict) -> dict:

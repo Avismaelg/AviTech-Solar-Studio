@@ -11,7 +11,7 @@ Aplicación de escritorio (Windows 11 x64, local, offline) para convertir un lev
 
 ## Estado
 
-2026-11-28: Etapa 1 iniciada en el motor (`engine/`): contrato JSON v1, SQLite con migraciones, RF-01, RF-03, RF-04, RF-05 (energía diaria) y RF-06 (sin umbrales normativos). Falta: RF-02, perfil horario de RF-05 y todo el shell Tauri + React. ADR-0001 aprobada; ADR-0002 (el motor es dueño de la persistencia, transporte JSON Lines) en estado Propuesta.
+2026-11-28: Etapa 1 iniciada en el motor (`engine/`): contrato JSON v1, SQLite con migraciones, RF-01 a RF-06 (RF-02 con catálogo de levantamiento `engine/src/ases_engine/rules/survey_catalog.json` en borrador; RF-06 sin umbrales normativos). Falta: perfil horario de RF-05 y todo el shell Tauri + React. ADR-0001 aprobada; ADR-0002 (el motor es dueño de la persistencia, transporte JSON Lines) en estado Propuesta.
 
 ## Reglas no negociables (ERS + instrucciones de ejecución)
 

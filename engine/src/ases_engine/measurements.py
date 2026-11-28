@@ -7,7 +7,7 @@ import sqlite3
 import uuid
 from datetime import datetime
 
-from . import evidence, projects
+from . import evidence, projects, survey
 from .context import Context
 from .db import audit, utcnow
 from .errors import EngineError
@@ -23,7 +23,7 @@ def _bad(message: str, **details: object) -> EngineError:
     return EngineError("invalid_measurement", message, dict(details))
 
 
-def _validate(ctx: Context, project_id: str, v: dict) -> None:
+def _validate(ctx: Context, project_id: str, parameter: str, v: dict) -> None:
     """Rules of RF-03 / RI-02. Raises on errors, adds warnings for recommended fields."""
     value, text, unit, prov = v.get("value"), v.get("value_text"), v.get("unit"), v["provenance"]
     if value is not None and text is not None:
@@ -44,6 +44,7 @@ def _validate(ctx: Context, project_id: str, v: dict) -> None:
         validate_unit(unit)
     elif unit:
         raise _bad("Solo los valores numéricos llevan unidad.")
+    survey.validate_value(parameter, value, text, unit)
     if v.get("measured_at"):
         try:
             datetime.fromisoformat(v["measured_at"])
@@ -130,7 +131,7 @@ def record(ctx: Context, params: dict) -> dict:
     project_id = params["project_id"]
     projects.require_editable(ctx.conn, project_id)
     v = {k: params.get(k) for k in _VERSION_FIELDS}
-    _validate(ctx, project_id, v)
+    _validate(ctx, project_id, params["parameter"], v)
     measurement_id = str(uuid.uuid4())
     ctx.conn.execute(
         "INSERT INTO measurements (id, project_id, parameter, created_at) VALUES (?, ?, ?, ?)",
@@ -151,7 +152,7 @@ def correct(ctx: Context, params: dict) -> dict:
     v.update({k: params[k] for k in _VERSION_FIELDS if k in params})
     if v == {k: previous[k] for k in _VERSION_FIELDS}:
         raise EngineError("invalid_params", "La corrección no cambia ningún campo.")
-    _validate(ctx, m["project_id"], v)
+    _validate(ctx, m["project_id"], m["parameter"], v)
     _insert_version(ctx.conn, m["id"], previous["version"] + 1, v, params["change_reason"])
     item = _to_api(ctx, m)
     audit(ctx.conn, "measurement", m["id"], "correct", old=previous, new=item["current"], reason=params["change_reason"])
@@ -161,7 +162,7 @@ def correct(ctx: Context, params: dict) -> dict:
 def list_(ctx: Context, params: dict) -> dict:
     projects.fetch(ctx.conn, params["project_id"])
     rows = ctx.conn.execute(
-        "SELECT * FROM measurements WHERE project_id = ? ORDER BY created_at, id", (params["project_id"],)
+        "SELECT * FROM measurements WHERE project_id = ? ORDER BY rowid", (params["project_id"],)
     ).fetchall()
     return {"measurements": [_to_api(ctx, r) for r in rows]}
 

@@ -147,7 +147,8 @@ def test_units_are_required_and_validated(client, project):
     client.fail("measurement.record", "invalid_measurement", value_text="monofásica", unit="V", **base)
     client.fail("measurement.record", "invalid_measurement", value=1.0, value_text="uno", unit="V", **base)
     client.fail("measurement.record", "invalid_measurement", value=120.0, unit="V", measured_at="20-11-2026", **base)
-    assert client.ok("measurement.record", value_text="monofásica 120/240", **{**base, "parameter": "service.type"})
+    # Free-form parameter (outside the survey catalog) accepts text.
+    assert client.ok("measurement.record", value_text="medidor en poste", **{**base, "parameter": "service.notes"})
 
 
 def test_documentary_without_evidence_warns(client, project):

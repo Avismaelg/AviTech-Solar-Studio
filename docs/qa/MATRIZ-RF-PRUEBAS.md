@@ -1,11 +1,11 @@
 # Matriz de trazabilidad RF → pruebas
 
-Fuente: ERS Apéndice B y criterios de aceptación de §3.2. Columna «Prueba automatizada»: ruta del test cuando exista; `—` si todavía no existe. Estado a 2026-11-28: motor con 91 pruebas en verde (`engine/tests/`); RF-02 sin implementar.
+Fuente: ERS Apéndice B y criterios de aceptación de §3.2. Columna «Prueba automatizada»: ruta del test cuando exista; `—` si todavía no existe. Estado a 2026-11-28: motor con 118 pruebas en verde (`engine/tests/`); RF-01 a RF-06 implementados en el motor, sin UI.
 
 | RF | Nombre | Etapa | Caso | Criterio verificable (de la ERS) | Prueba automatizada | Estado |
 |---|---|---|---|---|---|---|
 | RF-01 | Expediente y versiones | 1 | CP-01 | Dos proyectos persisten separados tras reabrir; duplicar da nuevo UUID | `engine/tests/test_projects.py` (CP-01 con reapertura, duplicado, archivo, búsqueda, auditoría, revisión aprobada inmutable) | Parcial — motor; falta UI |
-| RF-02 | Levantamiento adaptativo | 1 | CP-01 | Híbrido con generador exige transferencia y cargas críticas; on-grid sin respaldo no exige batería | — | Pendiente |
+| RF-02 | Levantamiento adaptativo | 1 | CP-01 | Híbrido con generador exige transferencia y cargas críticas; on-grid sin respaldo no exige batería | `engine/tests/test_survey.py` (híbrido con generador exige transferencia y cargas críticas; on-grid sin respaldo no exige batería; lógica de tres estados; validación por catálogo) | Parcial — catálogo `draft` sin revisión `[PENDIENTE]`; falta UI |
 | RF-03 | Evidencia y procedencia | 1 | CP-01 | Editar medición conserva valor previo; evidencia inaccesible genera alerta | `engine/tests/test_evidence_measurements.py` (historial, evidencia borrada o alterada, tipos de archivo, procedencia) | Parcial — motor; falta UI |
 | RF-04 | Facturación | 1 | CP-02 | Facturas del mismo período no se suman; meses ausentes se informan | `engine/tests/test_invoices.py` (mismo período rechazado y no sumado, huecos informados sin rellenar, días reales, solapes → no calculable, CSV todo o nada) | Parcial — motor; falta UI |
 | RF-05 | Cargas y perfiles | 1 | CP-02 | 2 cargas × 1 kW × 3 h = 6 kWh; el perfil integra el total | `engine/tests/test_loads.py` (6 kWh, potencia instalada aparte de la energía, no calculable sin cargas) | Parcial — falta perfil horario CSV/estimado y UI |

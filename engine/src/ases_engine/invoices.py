@@ -66,7 +66,7 @@ def _to_api(row: sqlite3.Row) -> dict:
 
 def _rows(conn: sqlite3.Connection, project_id: str) -> list[sqlite3.Row]:
     return conn.execute(
-        "SELECT * FROM invoices WHERE project_id = ? ORDER BY previous_reading_date, current_reading_date, id",
+        "SELECT * FROM invoices WHERE project_id = ? ORDER BY previous_reading_date, current_reading_date, rowid",
         (project_id,),
     ).fetchall()
 

@@ -166,6 +166,14 @@
       "properties": { "measurement_id": { "$ref": "#/$defs/uuid" } }
     },
 
+    "survey.catalog": { "type": "object", "additionalProperties": false, "properties": {} },
+    "survey.requirements": {
+      "type": "object",
+      "required": ["project_id"],
+      "additionalProperties": false,
+      "properties": { "project_id": { "$ref": "#/$defs/uuid" } }
+    },
+
     "load.add": {
       "type": "object",
       "required": ["project_id", "name", "power_w", "quantity", "hours_per_day", "provenance"],

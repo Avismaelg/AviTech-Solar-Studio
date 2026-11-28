@@ -174,7 +174,7 @@ def warn_if_unavailable(ctx: Context, item: dict) -> None:
 def list_(ctx: Context, params: dict) -> dict:
     projects.fetch(ctx.conn, params["project_id"])
     rows = ctx.conn.execute(
-        "SELECT * FROM evidence WHERE project_id = ? ORDER BY added_at, id", (params["project_id"],)
+        "SELECT * FROM evidence WHERE project_id = ? ORDER BY rowid", (params["project_id"],)
     ).fetchall()
     items = [to_api(ctx, r) for r in rows]
     for item in items:

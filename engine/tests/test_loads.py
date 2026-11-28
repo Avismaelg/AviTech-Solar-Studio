@@ -82,7 +82,7 @@ def test_runs_are_persisted_and_reproducible(client, project):
     assert first["input_hash"] == second["input_hash"]
     assert first["outputs"] == second["outputs"]
     rows = client.engine.conn.execute(
-        "SELECT result_json FROM calc_runs WHERE project_id = ? ORDER BY created_at", (pid,)
+        "SELECT result_json FROM calc_runs WHERE project_id = ? ORDER BY rowid", (pid,)
     ).fetchall()
     assert [json.loads(r["result_json"])["run_id"] for r in rows] == [first["run_id"], second["run_id"]]
 

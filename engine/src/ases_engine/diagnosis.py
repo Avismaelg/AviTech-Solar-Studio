@@ -45,7 +45,7 @@ def _current_readings(ctx: Context, project_id: str) -> list[dict]:
         "SELECT m.id AS measurement_id, m.parameter, v.* FROM measurements m"
         " JOIN measurement_versions v ON v.measurement_id = m.id"
         " WHERE m.project_id = ? AND v.version = (SELECT MAX(version) FROM measurement_versions"
-        " WHERE measurement_id = m.id) ORDER BY m.created_at, m.id",
+        " WHERE measurement_id = m.id) ORDER BY m.rowid",
         (project_id,),
     ).fetchall()
     readings = []

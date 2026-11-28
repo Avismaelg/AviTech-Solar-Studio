@@ -103,9 +103,17 @@ def test_missing_voltage_is_requested(client, project):
     assert _by_code(_diag(client, project["project_id"]))["missing_service_voltage"][0]["evidence_request"] is True
 
 
-def test_wrong_dimension_is_flagged(client, project):
+def test_wrong_dimension_is_rejected_at_entry_and_flagged_if_present(client, project):
     pid = project["project_id"]
-    _rec(client, pid, "service.voltage.l1_n", 10.0, "A")
+    client.fail("measurement.record", "invalid_measurement", project_id=pid, parameter="service.voltage.l1_n",
+                value=10.0, unit="A", **MEASURED)
+    # Defence in depth: a reading stored before the catalog existed is still flagged by the diagnosis.
+    import uuid
+    mid = str(uuid.uuid4())
+    conn = client.engine.conn
+    conn.execute("INSERT INTO measurements VALUES (?, ?, 'service.voltage.l1_n', '2026-01-01')", (mid, pid))
+    conn.execute("INSERT INTO measurement_versions (measurement_id, version, value_num, unit, provenance, recorded_at)"
+                 " VALUES (?, 1, 10.0, 'A', 'estimated', '2026-01-01')", (mid,))
     assert "unit_mismatch" in _by_code(_diag(client, pid))
 
 

@@ -120,7 +120,7 @@ def list_(ctx: Context, params: dict) -> dict:
         searchable = ["name", "client_name", "location_address", "location_municipality", "location_province", "responsible"]
         sql += " AND (" + " OR ".join(f"{c} LIKE ? ESCAPE '\\'" for c in searchable) + ")"
         args.extend([pattern] * len(searchable))
-    sql += " ORDER BY updated_at DESC, id"
+    sql += " ORDER BY updated_at DESC, rowid DESC"
     return {"projects": [to_api(r) for r in ctx.conn.execute(sql, args)]}
 
 
@@ -152,7 +152,7 @@ def duplicate(ctx: Context, params: dict) -> dict:
     now = utcnow()
 
     evidence_map: dict[str, str] = {}
-    for ev in ctx.conn.execute("SELECT * FROM evidence WHERE project_id = ?", (source_id,)).fetchall():
+    for ev in ctx.conn.execute("SELECT * FROM evidence WHERE project_id = ? ORDER BY rowid", (source_id,)).fetchall():
         new_ev = str(uuid.uuid4())
         evidence_map[ev["id"]] = new_ev
         ctx.conn.execute(
@@ -165,7 +165,7 @@ def duplicate(ctx: Context, params: dict) -> dict:
     current_versions = ctx.conn.execute(
         "SELECT m.parameter, v.* FROM measurements m JOIN measurement_versions v ON v.measurement_id = m.id"
         " WHERE m.project_id = ? AND v.version = (SELECT MAX(version) FROM measurement_versions"
-        " WHERE measurement_id = m.id)",
+        " WHERE measurement_id = m.id) ORDER BY m.rowid",
         (source_id,),
     ).fetchall()
     for v in current_versions:
@@ -185,7 +185,7 @@ def duplicate(ctx: Context, params: dict) -> dict:
 
     load_cols = ["name", "power_w", "quantity", "hours_per_day", "utilization_factor", "simultaneity_factor",
                  "phase", "criticality", "provenance", "notes"]
-    for load in ctx.conn.execute("SELECT * FROM loads WHERE project_id = ?", (source_id,)).fetchall():
+    for load in ctx.conn.execute("SELECT * FROM loads WHERE project_id = ? ORDER BY rowid", (source_id,)).fetchall():
         ctx.conn.execute(
             f"INSERT INTO loads (id, project_id, {', '.join(load_cols)}, created_at)"
             f" VALUES (?, ?, {', '.join('?' for _ in load_cols)}, ?)",
@@ -194,7 +194,7 @@ def duplicate(ctx: Context, params: dict) -> dict:
 
     inv_cols = ["previous_reading_date", "current_reading_date", "energy_kwh", "demand_kw", "reading_type",
                 "tariff_code", "charges_total", "currency", "notes"]
-    for inv in ctx.conn.execute("SELECT * FROM invoices WHERE project_id = ?", (source_id,)).fetchall():
+    for inv in ctx.conn.execute("SELECT * FROM invoices WHERE project_id = ? ORDER BY rowid", (source_id,)).fetchall():
         ctx.conn.execute(
             f"INSERT INTO invoices (id, project_id, {', '.join(inv_cols)}, evidence_id, created_at)"
             f" VALUES (?, ?, {', '.join('?' for _ in inv_cols)}, ?, ?)",
