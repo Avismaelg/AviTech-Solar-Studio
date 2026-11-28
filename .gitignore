@@ -1,0 +1,34 @@
+# Node / frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Rust / Tauri
+target/
+src-tauri/gen/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+*.spec
+
+# Datos locales y secretos
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.db
+/workspace-data/
+
+# SO / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*.docx

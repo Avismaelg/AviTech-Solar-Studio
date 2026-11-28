@@ -1,0 +1,94 @@
+"""Request dispatch: contract validation, one atomic transaction per command, response validation."""
+
+from __future__ import annotations
+
+import json
+import logging
+import sqlite3
+from collections.abc import Callable
+from pathlib import Path
+
+from . import contract, evidence, loads, measurements, projects
+from .context import Context
+from .db import connect, migrate, transaction
+from .errors import EngineError
+
+log = logging.getLogger("ases_engine")
+
+Handler = Callable[[Context, dict], object]
+
+HANDLERS: dict[str, Handler] = {
+    "project.create": projects.create,
+    "project.get": projects.get,
+    "project.list": projects.list_,
+    "project.update": projects.update,
+    "project.duplicate": projects.duplicate,
+    "project.archive": projects.archive,
+    "evidence.add": evidence.add,
+    "evidence.list": evidence.list_,
+    "measurement.record": measurements.record,
+    "measurement.correct": measurements.correct,
+    "measurement.list": measurements.list_,
+    "measurement.history": measurements.history,
+    "load.add": loads.add,
+    "load.list": loads.list_,
+    "calc.load_energy": loads.calc_daily_energy,
+}
+
+DB_FILENAME = "ases.sqlite"
+
+
+def _reject_constant(token: str) -> None:
+    raise ValueError(f"non-finite number {token} is not valid JSON")
+
+
+class Engine:
+    def __init__(self, workspace: Path) -> None:
+        self.workspace = Path(workspace)
+        self.workspace.mkdir(parents=True, exist_ok=True)
+        self.db_path = self.workspace / DB_FILENAME
+        self.conn = connect(self.db_path)
+        migrate(self.conn, self.db_path)
+
+    def close(self) -> None:
+        self.conn.close()
+
+    def handle(self, request: object) -> dict:
+        request_id = request.get("request_id") if isinstance(request, dict) else None
+        if not isinstance(request_id, str):
+            request_id = None
+        ctx = Context(self.conn, self.workspace)
+        try:
+            contract.validate_request(request)
+            handler = HANDLERS[request["command"]]
+            with transaction(self.conn):
+                data = handler(ctx, request["params"])
+            response = contract.ok(request_id, data, ctx.warnings)
+        except EngineError as err:
+            response = contract.error(request_id, err, ctx.warnings)
+        except sqlite3.IntegrityError as exc:
+            log.warning("integrity error: %s", exc)
+            response = contract.error(
+                request_id, EngineError("integrity_violation", "Los datos violan una restricción de integridad."), ctx.warnings
+            )
+        except Exception:
+            log.exception("unexpected engine failure")
+            response = contract.error(
+                request_id, EngineError("internal_error", "Error interno del motor; no se guardó ningún cambio."), []
+            )
+        violations = contract.validate_response(response)
+        if violations:
+            log.error("response violates contract: %s", violations)
+            response = contract.error(
+                request_id, EngineError("internal_error", "Error interno del motor: respuesta fuera de contrato."), []
+            )
+        return response
+
+    def handle_line(self, line: str) -> str:
+        try:
+            request = json.loads(line, parse_constant=_reject_constant)
+        except ValueError as exc:
+            response = contract.error(None, EngineError("invalid_json", "La petición no es JSON válido.", {"detail": str(exc)}))
+        else:
+            response = self.handle(request)
+        return json.dumps(response, ensure_ascii=False, allow_nan=False)

@@ -1,0 +1,33 @@
+[project]
+name = "ases-engine"
+version = "0.1.0"
+description = "Motor de ingeniería de AviTech Solar Engineering Studio"
+requires-python = ">=3.12,<3.13"
+# Versiones fijadas (RNF-12). Lista completa con dependencias transitivas: requirements.lock
+dependencies = [
+    "jsonschema==4.26.0",
+    "numpy==2.5.5",
+    "pandas==3.1.1",
+    "Pint==0.26.2",
+    "pvlib==0.16.1",
+    "scipy==1.18.1",
+    "shapely==2.2.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ases_engine = ["contracts/v1/*.json", "migrations/*.sql"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"

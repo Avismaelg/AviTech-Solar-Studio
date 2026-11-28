@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ases.local/contracts/v1/response.schema.json",
+  "title": "ASES engine response (contract v1)",
+  "description": "Exactly one of data (status ok) or error (status error). An error is never encoded as a zero value.",
+  "type": "object",
+  "required": ["contract_version", "request_id", "engine_version", "status", "warnings"],
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": { "const": "1.0" },
+    "request_id": { "type": ["string", "null"] },
+    "engine_version": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["ok", "error"] },
+    "data": {},
+    "warnings": { "type": "array", "items": { "$ref": "#/$defs/message" } },
+    "error": {
+      "type": "object",
+      "required": ["code", "message", "details"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "details": { "type": "object" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "ok" } } },
+      "then": { "required": ["data"], "not": { "required": ["error"] } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "error" } } },
+      "then": { "required": ["error"], "not": { "required": ["data"] } }
+    }
+  ],
+  "$defs": {
+    "message": {
+      "type": "object",
+      "required": ["code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "details": { "type": "object" }
+      }
+    }
+  }
+}

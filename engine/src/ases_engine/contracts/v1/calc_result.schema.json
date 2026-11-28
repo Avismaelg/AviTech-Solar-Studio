@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ases.local/contracts/v1/calc_result.schema.json",
+  "title": "ASES calculation result (ERS Appendix A, Contrato de resultado)",
+  "type": "object",
+  "required": [
+    "run_id", "project_id", "method", "engine_version", "input_hash", "inputs", "outputs",
+    "sources", "assumptions", "warnings", "errors", "constraints", "status", "created_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": { "$ref": "#/$defs/uuid" },
+    "project_id": { "$ref": "#/$defs/uuid" },
+    "method": {
+      "type": "object",
+      "required": ["id", "version", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "engine_version": { "type": "string", "minLength": 1 },
+    "input_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "inputs": { "type": "array", "items": { "$ref": "#/$defs/quantity" } },
+    "outputs": { "type": "array", "items": { "$ref": "#/$defs/quantity" } },
+    "sources": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "assumptions": { "type": "array", "items": { "$ref": "#/$defs/message" } },
+    "warnings": { "type": "array", "items": { "$ref": "#/$defs/message" } },
+    "errors": { "type": "array", "items": { "$ref": "#/$defs/message" } },
+    "constraints": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "status": { "enum": ["valid", "preliminary", "not_computable"] },
+    "created_at": { "type": "string", "minLength": 1 }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "not_computable" } } },
+      "then": { "properties": { "outputs": { "maxItems": 0 }, "errors": { "minItems": 1 } } }
+    },
+    {
+      "if": { "properties": { "status": { "enum": ["valid", "preliminary"] } } },
+      "then": { "properties": { "errors": { "maxItems": 0 }, "outputs": { "minItems": 1 } } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "valid" } } },
+      "then": { "properties": { "assumptions": { "maxItems": 0 } } }
+    }
+  ],
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "quantity": {
+      "type": "object",
+      "required": ["name", "value", "unit"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "value": { "type": ["number", "string", "boolean"] },
+        "unit": { "type": ["string", "null"] },
+        "provenance": { "enum": ["measured", "documentary", "estimated", "unknown", "computed"] },
+        "ref": { "type": "string" }
+      }
+    },
+    "message": {
+      "type": "object",
+      "required": ["code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "details": { "type": "object" }
+      }
+    }
+  }
+}

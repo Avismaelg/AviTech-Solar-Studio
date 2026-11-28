@@ -1,0 +1,49 @@
+# Matriz de trazabilidad RF → pruebas
+
+Fuente: ERS Apéndice B y criterios de aceptación de §3.2. Columna «Prueba automatizada»: ruta del test cuando exista; `—` si todavía no existe. Estado a 2026-11-28: motor con 53 pruebas en verde (`engine/tests/`); RF-02, RF-04 y RF-06 sin implementar.
+
+| RF | Nombre | Etapa | Caso | Criterio verificable (de la ERS) | Prueba automatizada | Estado |
+|---|---|---|---|---|---|---|
+| RF-01 | Expediente y versiones | 1 | CP-01 | Dos proyectos persisten separados tras reabrir; duplicar da nuevo UUID | `engine/tests/test_projects.py` (CP-01 con reapertura, duplicado, archivo, búsqueda, auditoría, revisión aprobada inmutable) | Parcial — motor; falta UI |
+| RF-02 | Levantamiento adaptativo | 1 | CP-01 | Híbrido con generador exige transferencia y cargas críticas; on-grid sin respaldo no exige batería | — | Pendiente |
+| RF-03 | Evidencia y procedencia | 1 | CP-01 | Editar medición conserva valor previo; evidencia inaccesible genera alerta | `engine/tests/test_evidence_measurements.py` (historial, evidencia borrada o alterada, tipos de archivo, procedencia) | Parcial — motor; falta UI |
+| RF-04 | Facturación | 1 | CP-02 | Facturas del mismo período no se suman; meses ausentes se informan | — | Pendiente |
+| RF-05 | Cargas y perfiles | 1 | CP-02 | 2 cargas × 1 kW × 3 h = 6 kWh; el perfil integra el total | `engine/tests/test_loads.py` (6 kWh, potencia instalada aparte de la energía, no calculable sin cargas) | Parcial — falta perfil horario CSV/estimado y UI |
+| RF-06 | Diagnóstico | 1 | — | Tierra sin verificar bloquea la aprobación; diferencia entre fases pide revisión | — | Pendiente |
+| RF-07 | Geometría de techo | 2 | CP-03 | 10×8 m − 2×3 m = 74 m²; solapes no se restan dos veces | — | Pendiente |
+| RF-08 | Catálogo trazable | 2 | CP-05 | Equipo sin Voc o sin rango MPPT queda fuera de la selección; editar crea revisión | — | Pendiente |
+| RF-09 | Distribución de módulos | 2 | CP-03 | Ningún módulo invade obstáculos ni bordes | — | Pendiente |
+| RF-10 | Potencia FV | 2 | CP-04 | 20 kWh/d, 5 HSP, PR 0,8 → 5 kWp → 9 × 580 W = 5,22 kWp; HSP o PR = 0 se rechazan | — | Pendiente |
+| RF-11 | Strings | 2 | CP-05 | Voc corregida > límite se rechaza; sin temperatura no se valida | — | Pendiente |
+| RF-12 | Inversor y topología | 2 | CP-05 | Inversor incompatible excluido; sin solución, se explica la causa | — | Pendiente |
+| RF-13 | Conductores | 2 | CP-05 | DC 20 m, 10 A, Cu, 4 mm² → 1,75 V; sin método de instalación no se valida la ampacidad | — | Pendiente |
+| RF-14 | Protecciones | 2 | CP-05 | Fusible con Vdc insuficiente o poder de corte < falla se rechaza | — | Pendiente |
+| RF-15 | Baterías | 2 | CP-06 | 1 kW × 4 h, DoD 0,8, η 0,9 → 5,56 kWh | — | Pendiente |
+| RF-16 | Simulación horaria | 3 | CP-07 | TMY incompleto se rechaza; FV nocturna = 0; anual = suma horaria | — | Pendiente |
+| RF-17 | Balance y apagones | 3 | CP-07 | Se conserva la energía por intervalo; límites de SOC; energía no servida | — | Pendiente |
+| RF-18 | Economía | 3 | CP-08 | 100.000 / 20.000 al año → retorno de 5 años; tarifa desconocida bloquea el ahorro | — | Pendiente |
+| RF-19 | Alternativas y BOM | 3 | CP-08 | Cambiar el número de módulos actualiza BOM, potencia y costo | — | Pendiente |
+| RF-20 | Informe PDF | 4 | CP-09 | Sello PRELIMINAR si hay bloqueos; no aprueba sin revisión humana | — | Pendiente |
+| RF-21 | Trazabilidad | 4 | CP-09 | Cambiar Voc invalida strings y entregables dependientes | — | Pendiente |
+| RF-22 | 3D y sombras | 5 | CP-12 | Sombra analítica reproducida dentro de tolerancia `[PENDIENTE]` | — | Fase 2 |
+| RF-23 | Optimización | 5 | CP-12 | Óptimo enumerado coincide con el conjunto factible | — | Fase 2 |
+| RF-24 | Extracción / IA | 5 | CP-12 | Documento ambiguo no se valida; sin IA, el MVP sigue intacto | — | Fase 2 |
+
+## Nota sobre la ERS
+
+- RF-13: con ρ = 0,0175 Ω·mm²/m, L = 2 × 20 m, I = 10 A y S = 4 mm², ΔV = 0,0175 × 40 × 10 / 4 = **1,75 V**. Coincide con la ERS.
+- RF-15: 1 × 4 / (0,8 × 0,9) = **5,56 kWh**. Coincide.
+- RF-10: 20 / (5 × 0,8) = 5 kWp; 5000 / 580 = 8,62 → **9 módulos** = 5,22 kWp. Coincide.
+- RF-07: 80 − 6 = **74 m²**. Coincide.
+
+## Requisitos transversales cubiertos por pruebas del motor
+
+| Requisito | Prueba | Alcance |
+|---|---|---|
+| RI-04 | `engine/tests/test_contract.py` | Versión, campos, orden desconocida, tipos, JSON inválido y NaN rechazados; *sidecar* JSON Lines de extremo a extremo |
+| RNF-05 | `engine/tests/test_evidence_measurements.py` | Tipo por contenido, extensión distinta del contenido, vacío, tamaño, ruta relativa; SHA-256; SQL parametrizado |
+| RNF-07 | `engine/tests/test_loads.py::test_runs_are_persisted_and_reproducible` | Mismo hash de entradas y mismos resultados |
+| RNF-08 | `engine/tests/test_migrations.py`, `test_projects.py::test_failed_command_leaves_no_partial_writes` | Transacción atómica; escritura confirmada sobrevive a `os._exit`. Ensayo de 20 interrupciones: `[PENDIENTE]` |
+| RNF-12 | `engine/tests/test_migrations.py` | Copia previa a migrar, migración fallida revertida, base más nueva rechazada |
+| RNF-14 | `.github/workflows/engine.yml` | Windows y Linux. `[PENDIENTE]` primera ejecución en GitHub |
+| RNF-11 | — | Cobertura de ramas ≥ 90 %: `[PENDIENTE]` hace falta `pytest-cov`, que no está aprobado |

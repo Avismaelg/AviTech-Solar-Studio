@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ases.local/contracts/v1/request.schema.json",
+  "title": "ASES engine request (contract v1)",
+  "description": "One JSON object per stdin line (ADR-0002). Parameters are validated against commands.schema.json.",
+  "type": "object",
+  "required": ["contract_version", "request_id", "command", "params"],
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": { "const": "1.0" },
+    "request_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "command": { "type": "string", "pattern": "^[a-z_]+\\.[a-z_]+$" },
+    "params": { "type": "object" }
+  }
+}

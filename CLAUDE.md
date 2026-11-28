@@ -1,0 +1,44 @@
+# CLAUDE.md — AviTech Solar Engineering Studio (ASES)
+
+Aplicación de escritorio (Windows 11 x64, local, offline) para convertir un levantamiento técnico de campo en un proyecto fotovoltaico verificable: diagnóstico, dimensionamiento, simulación horaria, evaluación económica e informes.
+
+## Lectura obligatoria antes de actuar
+
+1. `docs/requisitos/ERS.md` — especificación (Rev. 0.1, borrador). Fuente de verdad: `ERS_AviTech_Solar_Engineering_Studio.docx`.
+2. `docs/sprint-0/AUDITORIA-ENTORNO.md` — qué hay instalado y qué falta.
+3. `docs/arquitectura/adr/` — decisiones de arquitectura (las `Propuesta` no están aprobadas).
+4. `docs/qa/MATRIZ-RF-PRUEBAS.md` — trazabilidad RF → prueba.
+
+## Estado
+
+2026-11-28: Etapa 1 iniciada en el motor (`engine/`): contrato JSON v1, SQLite con migraciones, RF-01, RF-03 y RF-05 (energía diaria). Falta: RF-02, RF-04, RF-06, perfil horario de RF-05 y todo el shell Tauri + React. ADR-0001 aprobada; ADR-0002 (el motor es dueño de la persistencia, transporte JSON Lines) en estado Propuesta.
+
+## Reglas no negociables (ERS + instrucciones de ejecución)
+
+1. No inventar resultados de pruebas, datos, fórmulas, normas, tarifas ni fichas de equipo. Todo vacío se marca `[PENDIENTE]`.
+2. Prohibidos: botones sin acción, datos ficticios presentados como producción, fórmulas sin fuente, afirmaciones de cumplimiento normativo sin revisión humana.
+3. Un error nunca se representa como cero ni como resultado exitoso (contrato de resultado, Apéndice A).
+4. Todo dato lleva procedencia: medido, documental, estimado o desconocido.
+5. El software no aprueba diseños eléctricos ni estructurales; los entregables con bloqueos llevan sello PRELIMINAR / NO VALIDADO.
+6. Implementar una etapa vertical a la vez (Apéndice C); ejecutar pruebas y registrar comandos y resultados antes de declarar terminado.
+7. No instalar dependencias ni toolchains sin justificación y aprobación del usuario.
+8. No guardar secretos en el repo. Pedir confirmación antes de acciones destructivas o cambios de alcance.
+9. Español para documentación e interfaz; inglés para código, tablas y esquemas JSON.
+
+## Stack (ADR-0001, aprobado)
+
+- Escritorio: Tauri 2 (Rust) + React + TypeScript.
+- Motor de ingeniería: Python 3.12 (pvlib, NumPy, SciPy, Pandas, Pint, Shapely), empaquetado dentro del instalador.
+- Persistencia: SQLite con migraciones + archivos de evidencia con checksum.
+- Contrato UI↔motor: JSON versionado (RI-04).
+
+## Comandos
+
+Motor (desde la raíz del repo; venv del proyecto en `.venv`, Python 3.12.10):
+
+- Pruebas: `cd engine; ..\.venv\Scripts\python.exe -m pytest -q`
+- *Sidecar* manual: `$env:PYTHONPATH="engine\src"; .venv\Scripts\python.exe -m ases_engine --workspace <carpeta>` (una petición JSON por línea en stdin)
+- Dependencias fijadas: `engine/requirements.lock` (instalar con `pip install -r`)
+- Contrato v1: `engine/src/ases_engine/contracts/v1/*.schema.json`; migraciones: `engine/src/ases_engine/migrations/NNNN_*.sql` (nunca editar una ya publicada; añadir otra)
+
+Rust: `%USERPROFILE%\.cargo\bin` (rustc 1.100.1, toolchain MSVC). Compilar con `CARGO_BUILD_JOBS=2` por la RAM. Shell Tauri: `[PENDIENTE]`.
