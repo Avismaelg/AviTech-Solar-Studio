@@ -1,6 +1,6 @@
 # ADR-0002 — El motor es dueño de la persistencia y del contrato
 
-- Estado: **Propuesta** (pendiente de aprobación del responsable del producto)
+- Estado: **Aprobada** — 2026-11-28 (por el responsable del producto en sesión de trabajo; registrado a petición suya)
 - Fecha: 2026-11-28
 - Fuente: ERS RI-04, RF-01, RF-03, RNF-05, RNF-07, RNF-08, RNF-12, RNF-14; ADR-0001
 
