@@ -28,7 +28,7 @@ La ERS exige una aplicación de escritorio para Windows 11 x64 que funcione sin 
 ## Consecuencias
 
 - Requiere instalar Rust y Visual Studio Build Tools (ver `docs/sprint-0/AUDITORIA-ENTORNO.md`).
-- Empaquetar el *sidecar* de Python (incluidos NumPy y SciPy) añade unos 80–150 MB al instalador. `[PENDIENTE]` medirlo.
+- Empaquetar el *sidecar* de Python: medido el 2026-11-29 con PyInstaller *onedir*. El motor ocupa 80,7 MB en disco (unos 48 MB son NumPy y bibliotecas de SciPy, arrastradas como dependencias aunque el motor aún no las usa). Instalador NSIS completo: 25,5 MiB comprimido; 81,6 MB instalado. El tamaño crecerá cuando el motor importe pvlib (etapas 2–3).
 - El motor se desarrolla y prueba primero de forma independiente (pytest), sin depender del shell.
 
 ## Pendiente

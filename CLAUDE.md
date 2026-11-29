@@ -48,7 +48,7 @@ Shell de escritorio (`app/`, Tauri 2 + React 19 + TypeScript + Vite). Rust está
 - Dependencias: `cd app; npm install`
 - Comprobar tipos y compilar la UI: `cd app; npm run build`
 - Pruebas de UI (Vitest, puente Tauri simulado): `cd app; npm test`
-- Instalador Windows (NSIS por usuario, sin administrador): `cd app; npm run build:installer` (empaqueta el motor y luego `tauri build --config src-tauri/tauri.release.conf.json`). El crate `tauri` y `@tauri-apps/api` deben compartir versión menor (hoy 2.12)
+- Instalador Windows (NSIS por usuario, sin administrador): `cd app; npm run build:installer` (empaqueta el motor y luego `tauri build --config src-tauri/tauri.release.conf.json`). El crate `tauri` y `@tauri-apps/api` deben compartir versión menor (hoy 2.12). Salida: `app/src-tauri/target/release/bundle/nsis/*-setup.exe` (25,5 MiB). Con poca RAM libre, el enlazado con LTO se queda sin memoria: compilar con `CARGO_BUILD_JOBS=1`, `CARGO_PROFILE_RELEASE_LTO=false` y `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16` (así se generó el instalador del 2026-11-29)
 - Pruebas del puente Rust↔motor (lanzan el motor real): `cd app\src-tauri; cargo test`
 - Ejecutar en desarrollo: `cd app; npm run tauri dev`. En compilaciones de depuración el shell usa `.venv` y `engine/src` del repositorio; en *release* exige `ASES_ENGINE_PYTHON`/`ASES_ENGINE_SRC` hasta que exista el motor empaquetado (RNF-13, `[PENDIENTE]`).
 - Datos locales de la app: carpeta de datos de Tauri (`%APPDATA%\com.avitech.ases\workspace`).
