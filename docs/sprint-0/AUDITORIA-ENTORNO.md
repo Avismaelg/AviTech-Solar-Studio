@@ -18,7 +18,9 @@ Fecha: 2026-11-28. Comprobado con comandos en la máquina de desarrollo; nada de
 | Rust (rustup, cargo, toolchain `stable-x86_64-pc-windows-msvc`) | Tauri compila el shell en Rust | **Instalado** el 2026-11-28 con aprobación: `winget install Rustlang.Rustup` (rustup 1.29.3, rustc/cargo 1.100.1) en `%USERPROFILE%\.cargo`. Verificado: `cargo new` + `cargo run` enlaza con MSVC |
 | Visual Studio Build Tools (C++ / MSVC, Windows SDK) | Enlazador que exige Rust MSVC | **Instalado** el 2026-11-28 con winget: Build Tools 2022 17.14.45 (`C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools`), componente VC.Tools.x86.x64 y Windows SDK 10.0.26100.0, verificados con vswhere |
 | pvlib, NumPy, SciPy, Pandas, Pint, Shapely, jsonschema, pytest | Motor de ingeniería | **Instalado** el 2026-11-28 con aprobación en `.venv` (Python 3.12.10) desde PyPI; versiones exactas en `engine/requirements.lock` |
-| pytest-cov | Medir cobertura de ramas (RNF-11) | `[PENDIENTE]` aprobación |
+| pytest-cov | Medir cobertura de ramas (RNF-11) | Pendiente de instalar (autorizado) |
+| PyInstaller 6.22.3 (+ altgraph, pefile, pyinstaller-hooks-contrib, pywin32-ctypes) | Empaquetar el motor para el instalador (RNF-13) | **Instalado** el 2026-11-28 en `.venv` con autorización general del responsable; versiones en `engine/requirements-build.lock`. Licencia GPLv2+ con excepción que permite distribuir programas no libres |
+| `tauri-plugin-dialog` 2, Vitest 3, jsdom 26, Testing Library 16 | Diálogo de archivos; pruebas de UI | **Instalado** el 2026-11-28; fijado en `app/package-lock.json` y `app/src-tauri/Cargo.lock` |
 | Paquetes npm del shell (`app/package.json`) | Tauri CLI y API, React, Vite, TypeScript | **Instalado** el 2026-11-28 con aprobación: `create-tauri-app` (plantilla react-ts) + `npm install`, 28 paquetes, 0 vulnerabilidades según `npm audit`; versiones fijadas en `app/package-lock.json` |
 | GitHub CLI (`gh`) | PR y CI desde terminal | Opcional |
 

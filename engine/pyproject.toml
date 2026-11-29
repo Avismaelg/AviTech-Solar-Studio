@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest==9.2.0"]
+test = ["pytest==9.2.0", "pytest-cov==7.1.0"]
 
 [build-system]
 requires = ["setuptools>=70"]
@@ -31,3 +31,13 @@ ases_engine = ["contracts/v1/*.json", "migrations/*.sql", "rules/*.json"]
 pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.coverage.run]
+branch = true
+source = ["ases_engine"]
+# __main__ runs only as a subprocess (covered end-to-end by test_contract / test_rnf08), not in-process.
+omit = ["*/ases_engine/__main__.py"]
+
+[tool.coverage.report]
+fail_under = 90  # RNF-11: branch coverage >= 90 % in the critical engine
+show_missing = true

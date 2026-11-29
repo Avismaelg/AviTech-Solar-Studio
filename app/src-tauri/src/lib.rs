@@ -24,11 +24,12 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
+            let resource_dir = app.path().resource_dir().ok();
             let config = app
                 .path()
                 .app_data_dir()
                 .map_err(|e| format!("Sin carpeta de datos de la aplicación: {e}"))
-                .and_then(|dir| EngineConfig::resolve(dir.join("workspace")));
+                .and_then(|dir| EngineConfig::resolve(dir.join("workspace"), resource_dir));
             app.manage(Arc::new(Engine::new(config)));
             Ok(())
         })

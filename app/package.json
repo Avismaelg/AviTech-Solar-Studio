@@ -8,10 +8,12 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:engine": "..\\.venv\\Scripts\\python.exe ../engine/packaging/build_engine.py",
+    "build:installer": "npm run build:engine && tauri build --config src-tauri/tauri.release.conf.json"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2",
+    "@tauri-apps/api": "~2.12",
     "@tauri-apps/plugin-dialog": "^2.8.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

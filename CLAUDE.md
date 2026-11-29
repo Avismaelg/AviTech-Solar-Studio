@@ -36,7 +36,9 @@ Aplicación de escritorio (Windows 11 x64, local, offline) para convertir un lev
 
 Motor (desde la raíz del repo; venv del proyecto en `.venv`, Python 3.12.10):
 
-- Pruebas: `cd engine; ..\.venv\Scripts\python.exe -m pytest -q`
+- Pruebas: `cd engine; ..\.venv\Scripts\python.exe -m pytest -q` (incluye el ensayo RNF-08 de 20 interrupciones, unos 30 s)
+- Cobertura de ramas con umbral del 90 % (RNF-11, también en CI): `cd engine; ..\.venv\Scripts\python.exe -m pytest -q --cov`
+- Motor empaquetado (RNF-13, PyInstaller *onedir* + prueba de humo): `.venv\Scripts\python.exe engine\packaging\build_engine.py` → `app/src-tauri/engine-dist/ases-engine/`. Dependencias de construcción: `engine/requirements-build.lock`
 - *Sidecar* manual: `$env:PYTHONPATH="engine\src"; .venv\Scripts\python.exe -m ases_engine --workspace <carpeta>` (una petición JSON por línea en stdin)
 - Dependencias fijadas: `engine/requirements.lock` (instalar con `pip install -r`)
 - Contrato v1: `engine/src/ases_engine/contracts/v1/*.schema.json`; migraciones: `engine/src/ases_engine/migrations/NNNN_*.sql` (nunca editar una ya publicada; añadir otra)
@@ -45,6 +47,8 @@ Shell de escritorio (`app/`, Tauri 2 + React 19 + TypeScript + Vite). Rust está
 
 - Dependencias: `cd app; npm install`
 - Comprobar tipos y compilar la UI: `cd app; npm run build`
+- Pruebas de UI (Vitest, puente Tauri simulado): `cd app; npm test`
+- Instalador Windows (NSIS por usuario, sin administrador): `cd app; npm run build:installer` (empaqueta el motor y luego `tauri build --config src-tauri/tauri.release.conf.json`). El crate `tauri` y `@tauri-apps/api` deben compartir versión menor (hoy 2.12)
 - Pruebas del puente Rust↔motor (lanzan el motor real): `cd app\src-tauri; cargo test`
 - Ejecutar en desarrollo: `cd app; npm run tauri dev`. En compilaciones de depuración el shell usa `.venv` y `engine/src` del repositorio; en *release* exige `ASES_ENGINE_PYTHON`/`ASES_ENGINE_SRC` hasta que exista el motor empaquetado (RNF-13, `[PENDIENTE]`).
 - Datos locales de la app: carpeta de datos de Tauri (`%APPDATA%\com.avitech.ases\workspace`).

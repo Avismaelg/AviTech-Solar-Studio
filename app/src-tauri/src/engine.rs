@@ -13,21 +13,32 @@ pub const CONTRACT_VERSION: &str = "1.0";
 
 #[derive(Clone, Debug)]
 pub struct EngineConfig {
-    pub python: PathBuf,
+    /// Program to start: a Python interpreter (`-m ases_engine`) or the packaged `ases-engine.exe`.
+    pub program: PathBuf,
+    pub args: Vec<String>,
     pub engine_src: Option<PathBuf>,
     pub workspace: PathBuf,
 }
 
+pub const PACKAGED_ENGINE: &str = if cfg!(windows) { "ases-engine.exe" } else { "ases-engine" };
+
 impl EngineConfig {
-    /// Resolution order: ASES_ENGINE_PYTHON / ASES_ENGINE_SRC env vars, then (debug builds only)
-    /// the repository's `.venv` and `engine/src`. Release builds need the packaged engine (RNF-13).
-    pub fn resolve(workspace: PathBuf) -> Result<Self, String> {
+    fn python(python: PathBuf, engine_src: Option<PathBuf>, workspace: PathBuf) -> Self {
+        Self { program: python, args: vec!["-m".into(), "ases_engine".into()], engine_src, workspace }
+    }
+
+    fn packaged(exe: PathBuf, workspace: PathBuf) -> Self {
+        Self { program: exe, args: vec![], engine_src: None, workspace }
+    }
+
+    /// Resolution order:
+    /// 1. `ASES_ENGINE_PYTHON` (+ `ASES_ENGINE_SRC`) environment variables;
+    /// 2. debug builds: the repository's `.venv` and `engine/src`, so engine edits apply at once;
+    /// 3. the packaged engine bundled as the `engine` resource of the installer (RNF-13).
+    pub fn resolve(workspace: PathBuf, resource_dir: Option<PathBuf>) -> Result<Self, String> {
         if let Ok(python) = std::env::var("ASES_ENGINE_PYTHON") {
-            return Ok(Self {
-                python: PathBuf::from(python),
-                engine_src: std::env::var("ASES_ENGINE_SRC").ok().map(PathBuf::from),
-                workspace,
-            });
+            let src = std::env::var("ASES_ENGINE_SRC").ok().map(PathBuf::from);
+            return Ok(Self::python(PathBuf::from(python), src, workspace));
         }
         #[cfg(debug_assertions)]
         {
@@ -39,11 +50,17 @@ impl EngineConfig {
             };
             let src = root.join("engine").join("src");
             if python.is_file() && src.is_dir() {
-                return Ok(Self { python, engine_src: Some(src), workspace });
+                return Ok(Self::python(python, Some(src), workspace));
             }
         }
-        Err("Motor de cálculo no disponible: falta el motor empaquetado (RNF-13, pendiente) \
-             o las variables ASES_ENGINE_PYTHON / ASES_ENGINE_SRC."
+        if let Some(dir) = resource_dir {
+            let exe = dir.join("engine").join(PACKAGED_ENGINE);
+            if exe.is_file() {
+                return Ok(Self::packaged(exe, workspace));
+            }
+        }
+        Err("Motor de cálculo no disponible: no se encontró el motor empaquetado junto a la aplicación \
+             ni las variables ASES_ENGINE_PYTHON / ASES_ENGINE_SRC. Reinstale la aplicación."
             .to_string())
     }
 }
@@ -86,9 +103,8 @@ impl Engine {
     fn spawn(config: &EngineConfig) -> Result<Process, String> {
         std::fs::create_dir_all(&config.workspace)
             .map_err(|e| format!("No se pudo crear la carpeta de datos: {e}"))?;
-        let mut cmd = Command::new(&config.python);
-        cmd.arg("-m")
-            .arg("ases_engine")
+        let mut cmd = Command::new(&config.program);
+        cmd.args(&config.args)
             .arg("--workspace")
             .arg(&config.workspace)
             .env("PYTHONIOENCODING", "utf-8")
@@ -171,7 +187,7 @@ mod tests {
     #[test]
     fn creates_and_lists_a_project_through_the_real_engine() {
         let ws = temp_workspace("roundtrip");
-        let engine = Engine::new(EngineConfig::resolve(ws.clone()));
+        let engine = Engine::new(EngineConfig::resolve(ws.clone(), None));
         let created = engine
             .request("project.create", json!({"name": "Casa Ñame", "client": {"name": "Cliente"}}))
             .expect("engine reachable");
@@ -186,13 +202,48 @@ mod tests {
     #[test]
     fn engine_errors_are_returned_as_error_envelopes_not_as_success() {
         let ws = temp_workspace("errors");
-        let engine = Engine::new(EngineConfig::resolve(ws.clone()));
+        let engine = Engine::new(EngineConfig::resolve(ws.clone(), None));
         let response = engine.request("project.create", json!({"name": ""})).unwrap();
         assert_eq!(response["status"], "error");
         assert_eq!(response["error"]["code"], "invalid_params");
         assert!(response.get("data").is_none());
         drop(engine);
         let _ = std::fs::remove_dir_all(ws);
+    }
+
+    #[test]
+    fn packaged_engine_is_used_when_bundled() {
+        let dist = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("engine-dist").join("ases-engine");
+        if !dist.join(PACKAGED_ENGINE).is_file() {
+            eprintln!("skipped: run engine/packaging/build_engine.py first");
+            return;
+        }
+        // Simulate the installed layout: <resource_dir>/engine/ases-engine.exe
+        let resource_dir = temp_workspace("resources");
+        std::fs::create_dir_all(&resource_dir).unwrap();
+        let link = resource_dir.join("engine");
+        copy_dir(&dist, &link);
+        let ws = temp_workspace("packaged");
+        let config = EngineConfig::packaged(link.join(PACKAGED_ENGINE), ws.clone());
+        let engine = Engine::new(Ok(config));
+        let created = engine.request("project.create", json!({"name": "Empaquetado", "client": {"name": "C"}})).unwrap();
+        assert_eq!(created["status"], "ok", "{created}");
+        drop(engine);
+        let _ = std::fs::remove_dir_all(ws);
+        let _ = std::fs::remove_dir_all(resource_dir);
+    }
+
+    fn copy_dir(from: &std::path::Path, to: &std::path::Path) {
+        std::fs::create_dir_all(to).unwrap();
+        for entry in std::fs::read_dir(from).unwrap() {
+            let entry = entry.unwrap();
+            let target = to.join(entry.file_name());
+            if entry.file_type().unwrap().is_dir() {
+                copy_dir(&entry.path(), &target);
+            } else {
+                std::fs::copy(entry.path(), target).unwrap();
+            }
+        }
     }
 
     #[test]
@@ -204,7 +255,7 @@ mod tests {
     #[test]
     fn a_dead_engine_is_respawned_on_the_next_request() {
         let ws = temp_workspace("respawn");
-        let engine = Engine::new(EngineConfig::resolve(ws.clone()));
+        let engine = Engine::new(EngineConfig::resolve(ws.clone(), None));
         engine.request("project.list", json!({})).unwrap();
         {
             // Make the engine exit: closing stdin ends its read loop. (child.kill() is not used here:

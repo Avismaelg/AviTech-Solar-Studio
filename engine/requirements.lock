@@ -2,6 +2,7 @@ attrs==26.1.0
 certifi==2026.11.20
 charset-normalizer==3.5.3
 colorama==0.4.6
+coverage==7.17.5
 flexcache==0.3
 flexparser==0.4
 h5py==3.16.0
@@ -18,6 +19,7 @@ pluggy==1.7.0
 pvlib==0.16.1
 Pygments==2.21.0
 pytest==9.2.0
+pytest-cov==7.1.0
 python-dateutil==4.0.0
 pytz==2026.6
 referencing==0.37.0

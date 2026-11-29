@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .errors import EngineError
 
-MIGRATIONS_PACKAGE = "ases_engine.migrations"
+MIGRATIONS_DIR = "migrations"  # package data inside ases_engine (no import needed; works frozen)
 
 
 def utcnow() -> str:
@@ -21,7 +21,7 @@ def utcnow() -> str:
 
 def load_migrations() -> list[tuple[int, str, str]]:
     """Return (number, filename, sql) sorted; numbers must be 1..N without gaps."""
-    root = resources.files(MIGRATIONS_PACKAGE)
+    root = resources.files("ases_engine") / MIGRATIONS_DIR
     found = []
     for entry in root.iterdir():
         if entry.name.endswith(".sql"):
