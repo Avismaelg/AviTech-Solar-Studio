@@ -151,3 +151,5 @@ tr.row-missing th { border-left: 3px solid var(--err-text); }
 .with-unit input { flex: 1; min-width: 0; }
 .with-unit input.unit { flex: 0 0 4.5rem; }
 label.req { color: var(--text); }
+
+.checks code { white-space: normal; color: var(--text); }

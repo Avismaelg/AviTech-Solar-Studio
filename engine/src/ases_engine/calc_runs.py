@@ -33,6 +33,7 @@ def finish(
     errors: list[dict],
     constraints: list[str],
     findings: list[dict] | None = None,
+    details: dict | None = None,
 ) -> dict:
     """Build, validate and persist a run. Findings (RF-06) are stored with status 'open' and
     supersede the project's earlier open findings of the same method."""
@@ -58,6 +59,8 @@ def finish(
         "status": status,
         "created_at": utcnow(),
     }
+    if details is not None:
+        result["details"] = details
     if findings is not None:
         result["findings"] = [{"finding_id": str(uuid.uuid4()), **f} for f in findings]
     validate_calc_result(result)

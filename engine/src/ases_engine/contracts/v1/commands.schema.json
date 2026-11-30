@@ -1201,6 +1201,186 @@
           "$ref": "#/$defs/uuid"
         }
       }
+    },
+    "calc.module_layout": {
+      "type": "object",
+      "required": [
+        "surface_id",
+        "equipment_id",
+        "row_spacing_m",
+        "column_spacing_m"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "surface_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "equipment_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "row_spacing_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "column_spacing_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "orientations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "portrait",
+              "landscape"
+            ]
+          }
+        },
+        "required_modules": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      }
+    },
+    "calc.voltage_drop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project_id",
+        "topology",
+        "length_one_way_m",
+        "current_a",
+        "material",
+        "cross_section_mm2",
+        "resistivity_ohm_mm2_per_m",
+        "resistivity_source"
+      ],
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "circuit_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        },
+        "topology": {
+          "enum": [
+            "dc",
+            "ac_single_phase",
+            "ac_three_phase"
+          ]
+        },
+        "length_one_way_m": {
+          "type": "number"
+        },
+        "current_a": {
+          "type": "number"
+        },
+        "material": {
+          "enum": [
+            "copper",
+            "aluminium"
+          ]
+        },
+        "cross_section_mm2": {
+          "type": "number"
+        },
+        "resistivity_ohm_mm2_per_m": {
+          "type": "number"
+        },
+        "resistivity_source": {
+          "$ref": "#/$defs/long_text"
+        },
+        "nominal_voltage_v": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "installation_method": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        },
+        "provenance": {
+          "enum": [
+            "measured",
+            "documentary",
+            "estimated"
+          ]
+        }
+      }
+    },
+    "calc.string_check": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "module_id",
+        "inverter_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "module_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "inverter_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "t_min_c": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -60,
+          "maximum": 60
+        },
+        "t_max_cell_c": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -20,
+          "maximum": 110
+        },
+        "temperature_source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        },
+        "modules_in_series": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 60
+        },
+        "strings_per_mppt": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 10
+        }
+      }
     }
   }
 }

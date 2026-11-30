@@ -195,3 +195,42 @@ describe("SurfaceSketch", () => {
     expect(screen.getByRole("img").getAttribute("aria-label")).toContain("10.00 × 8.00 m");
   });
 });
+
+import { Electrical } from "./views/Electrical";
+
+describe("Electrical", () => {
+  it("says there is no complete equipment instead of offering made-up options", async () => {
+    respond((_, args) => Promise.resolve(args?.command === "catalog.list" ? ok({ equipment: [] }) : ok({})));
+    render(<Electrical projectId="00000000-0000-4000-8000-000000000000" />);
+    expect((await screen.findAllByText("Sin equipos completos en el catálogo")).length).toBe(2);
+  });
+
+  it("shows each string check with its equation and marks failures", async () => {
+    const equipment = [{ equipment_id: "m", manufacturer: "Fabricante de prueba", model: "M", current: { revision: 1 } }];
+    const result = { ...baseResult, status: "preliminary", outputs: [{ name: "configuration_valid", value: false, unit: null }],
+      details: { valid_series: [4, 9], valid_parallel_per_mppt: [1], checks: [
+        { test: "voc_cold_vs_inverter", label: "Voc máxima del string ≤ tensión DC máxima del inversor",
+          equation: "10 × 52.0 V × (1 + -0.25/100 × (5 − 25)) = 546.0 V", value: 546, operator: "<=", limit: 500, unit: "V", pass: false },
+      ] } };
+    respond((_, args) => Promise.resolve(
+      args?.command === "catalog.list" ? ok({ equipment }) : args?.command === "calc.string_check" ? ok(result) : ok({})));
+    render(<Electrical projectId="00000000-0000-4000-8000-000000000000" />);
+    await screen.findAllByText(/Fabricante de prueba M/);
+    const selects = document.querySelectorAll("form")[0].querySelectorAll("select");
+    fireEvent.change(selects[0], { target: { value: "m" } });
+    fireEvent.change(selects[1], { target: { value: "m" } });
+    fireEvent.submit(document.querySelectorAll("form")[0]);
+    expect(await screen.findByText("No cumple")).toBeTruthy();
+    expect(screen.getByText(/= 546.0 V/)).toBeTruthy();
+    expect(screen.getByText(/Longitudes válidas: 4 a 9/)).toBeTruthy();
+  });
+});
+
+describe("SurfaceSketch with layout", () => {
+  it("draws one polygon per placed module", () => {
+    render(<SurfaceSketch s={{ surface_id: "s", name: "Techo", outline: [[0, 0], [4, 0], [4, 2], [0, 2]], tilt_deg: null,
+      azimuth_deg: null, height_m: null, edge_setback_m: 0, provenance: "measured", exclusions: [] }}
+      modules={[[[0, 0], [1, 0], [1, 2], [0, 2]], [[1, 0], [2, 0], [2, 2], [1, 2]]]} />);
+    expect(document.querySelectorAll("polygon.sk-module")).toHaveLength(2);
+  });
+});

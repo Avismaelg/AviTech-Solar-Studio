@@ -3,6 +3,7 @@ import { asEngineError, call, EngineError, Project, useQuery } from "../api";
 import { ErrorBox } from "../components/Messages";
 import { label } from "../labels";
 import { Diagnosis } from "./Diagnosis";
+import { Electrical } from "./Electrical";
 import { EvidenceView } from "./EvidenceView";
 import { Invoices } from "./Invoices";
 import { Loads } from "./Loads";
@@ -19,6 +20,7 @@ const TABS = [
   ["invoices", "Facturas"],
   ["surfaces", "Superficies"],
   ["sizing", "Dimensionamiento"],
+  ["electrical", "Eléctrico"],
   ["diagnosis", "Diagnóstico"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
@@ -91,6 +93,7 @@ export function ProjectDetail({ projectId, onBack, onOpen }:
       {tab === "diagnosis" && <Diagnosis projectId={projectId} />}
       {tab === "surfaces" && <Surfaces projectId={projectId} readOnly={readOnly} />}
       {tab === "sizing" && <Sizing projectId={projectId} />}
+      {tab === "electrical" && <Electrical projectId={projectId} />}
     </div>
   );
 }

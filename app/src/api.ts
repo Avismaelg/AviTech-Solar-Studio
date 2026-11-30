@@ -143,6 +143,7 @@ export type CalcResult = {
   status: "valid" | "preliminary" | "not_computable";
   created_at: string;
   findings?: Finding[];
+  details?: Record<string, unknown>;
 };
 
 export type SurveyField = {

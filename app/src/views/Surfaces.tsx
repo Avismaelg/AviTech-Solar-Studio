@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { asEngineError, call, CalcResult, EngineError, Msg, useQuery } from "../api";
 import { CalcResultView } from "../components/CalcResultView";
+import { EquipmentSelect } from "../components/EquipmentSelect";
 import { ErrorBox, Warnings } from "../components/Messages";
 import { compact, numberOrNull, requiredNumber, textOrNull } from "../components/form";
 import { label } from "../labels";
@@ -158,8 +159,50 @@ function AddExclusion({ surfaceId, onAdded }: { surfaceId: string; onAdded: (w: 
   );
 }
 
+function LayoutForm({ surfaceId, onResult }: { surfaceId: string; onResult: (r: CalcResult | undefined) => void }) {
+  const [module, setModule] = useState("");
+  const [f, setF] = useState({ rows: "", cols: "", required: "", orientation: "both" });
+  const [error, setError] = useState<EngineError>();
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError(undefined);
+    try {
+      onResult((await call<CalcResult>("calc.module_layout", compact({
+        surface_id: surfaceId, equipment_id: module,
+        row_spacing_m: requiredNumber(f.rows, "Separación entre filas"),
+        column_spacing_m: requiredNumber(f.cols, "Separación entre columnas"),
+        required_modules: numberOrNull(f.required, "Módulos requeridos"),
+        orientations: f.orientation === "both" ? ["portrait", "landscape"] : [f.orientation],
+      }))).data);
+    } catch (err) {
+      onResult(undefined);
+      setError(asEngineError(err));
+    }
+  }
+
+  return (
+    <form className="record-form" onSubmit={submit}>
+      <EquipmentSelect category="pv_module" label="Módulo (catálogo)" value={module} onChange={setModule} />
+      <label>Separación entre filas (m)<input required inputMode="decimal" value={f.rows} onChange={set("rows")} /></label>
+      <label>Separación entre columnas (m)<input required inputMode="decimal" value={f.cols} onChange={set("cols")} /></label>
+      <label>Orientación
+        <select value={f.orientation} onChange={set("orientation")}>
+          <option value="both">Probar ambas</option><option value="portrait">Vertical</option><option value="landscape">Horizontal</option>
+        </select>
+      </label>
+      <label>Módulos requeridos (opcional)<input inputMode="numeric" value={f.required} onChange={set("required")} /></label>
+      <ErrorBox error={error} />
+      <div className="actions"><button type="submit">Calcular distribución</button></div>
+    </form>
+  );
+}
+
 function SurfaceCard({ s, readOnly, onChanged }: { s: Surface; readOnly: boolean; onChanged: () => void }) {
   const [adding, setAdding] = useState(false);
+  const [laying, setLaying] = useState(false);
+  const [layout, setLayout] = useState<CalcResult>();
   const [warnings, setWarnings] = useState<Msg[]>([]);
   const [calc, setCalc] = useState<CalcResult>();
   const [calcError, setCalcError] = useState<EngineError>();
@@ -187,13 +230,16 @@ function SurfaceCard({ s, readOnly, onChanged }: { s: Surface; readOnly: boolean
             <ul className="muted">{s.exclusions.map((e) => <li key={e.exclusion_id}>{KIND[e.kind]}: {e.polygon.map((p) => `(${p[0]}, ${p[1]})`).join(" ")}</li>)}</ul>
           )}
         </div>
-        <SurfaceSketch s={s} />
+        <SurfaceSketch s={s} modules={(layout?.details?.modules as Point[][] | undefined)} />
       </div>
       <div className="actions">
         <button onClick={area}>Calcular área neta</button>
         {!readOnly && <button className="secondary" onClick={() => setAdding(!adding)}>{adding ? "Cerrar" : "Agregar exclusión"}</button>}
+        <button className="secondary" onClick={() => setLaying(!laying)}>{laying ? "Cerrar distribución" : "Distribuir módulos"}</button>
       </div>
-      {adding && <AddExclusion surfaceId={s.surface_id} onAdded={(w) => { setWarnings(w); setAdding(false); setCalc(undefined); onChanged(); }} />}
+      {laying && <LayoutForm surfaceId={s.surface_id} onResult={setLayout} />}
+      {layout && <CalcResultView result={layout} />}
+      {adding && <AddExclusion surfaceId={s.surface_id} onAdded={(w) => { setWarnings(w); setAdding(false); setCalc(undefined); setLayout(undefined); onChanged(); }} />}
       <Warnings items={warnings} />
       <ErrorBox error={calcError} />
       {calc && <CalcResultView result={calc} />}

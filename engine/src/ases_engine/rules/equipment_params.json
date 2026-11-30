@@ -6,58 +6,357 @@
   "source": "ERS ASES Rev. 0.1, RF-08: Voc/Vmp/Isc/Imp, coeficientes, dimensiones, rangos MPPT, límites absolutos, corrientes por entrada, potencia, BMS y compatibilidad. «Equipo sin Voc o sin rango MPPT requerido no participa en selección validada».",
   "categories": {
     "pv_module": [
-      { "key": "pmax", "label": "Potencia máxima (STC)", "kind": "quantity", "unit_hint": "W", "required": true },
-      { "key": "voc", "label": "Tensión de circuito abierto Voc (STC)", "kind": "quantity", "unit_hint": "V", "required": true },
-      { "key": "vmp", "label": "Tensión en el punto de máxima potencia Vmp (STC)", "kind": "quantity", "unit_hint": "V", "required": true },
-      { "key": "isc", "label": "Corriente de cortocircuito Isc (STC)", "kind": "quantity", "unit_hint": "A", "required": true },
-      { "key": "imp", "label": "Corriente en el punto de máxima potencia Imp (STC)", "kind": "quantity", "unit_hint": "A", "required": true },
-      { "key": "temp_coeff_voc", "label": "Coeficiente de temperatura de Voc", "kind": "fixed_unit", "unit": "%/°C", "required": true },
-      { "key": "temp_coeff_pmax", "label": "Coeficiente de temperatura de Pmax", "kind": "fixed_unit", "unit": "%/°C", "required": true },
-      { "key": "temp_coeff_isc", "label": "Coeficiente de temperatura de Isc", "kind": "fixed_unit", "unit": "%/°C", "required": false },
-      { "key": "length", "label": "Largo", "kind": "quantity", "unit_hint": "m", "required": true },
-      { "key": "width", "label": "Ancho", "kind": "quantity", "unit_hint": "m", "required": true },
-      { "key": "max_system_voltage", "label": "Tensión máxima del sistema", "kind": "quantity", "unit_hint": "V", "required": true },
-      { "key": "max_series_fuse", "label": "Fusible en serie máximo", "kind": "quantity", "unit_hint": "A", "required": false },
-      { "key": "weight", "label": "Peso", "kind": "quantity", "unit_hint": "kg", "required": false }
+      {
+        "key": "pmax",
+        "label": "Potencia máxima (STC)",
+        "kind": "quantity",
+        "unit_hint": "W",
+        "required": true
+      },
+      {
+        "key": "voc",
+        "label": "Tensión de circuito abierto Voc (STC)",
+        "kind": "quantity",
+        "unit_hint": "V",
+        "required": true
+      },
+      {
+        "key": "vmp",
+        "label": "Tensión en el punto de máxima potencia Vmp (STC)",
+        "kind": "quantity",
+        "unit_hint": "V",
+        "required": true
+      },
+      {
+        "key": "isc",
+        "label": "Corriente de cortocircuito Isc (STC)",
+        "kind": "quantity",
+        "unit_hint": "A",
+        "required": true
+      },
+      {
+        "key": "imp",
+        "label": "Corriente en el punto de máxima potencia Imp (STC)",
+        "kind": "quantity",
+        "unit_hint": "A",
+        "required": true
+      },
+      {
+        "key": "temp_coeff_voc",
+        "label": "Coeficiente de temperatura de Voc",
+        "kind": "fixed_unit",
+        "unit": "%/°C",
+        "required": true
+      },
+      {
+        "key": "temp_coeff_pmax",
+        "label": "Coeficiente de temperatura de Pmax",
+        "kind": "fixed_unit",
+        "unit": "%/°C",
+        "required": true
+      },
+      {
+        "key": "temp_coeff_isc",
+        "label": "Coeficiente de temperatura de Isc",
+        "kind": "fixed_unit",
+        "unit": "%/°C",
+        "required": false
+      },
+      {
+        "key": "temp_coeff_vmp",
+        "label": "Coeficiente de temperatura de Vmp",
+        "kind": "fixed_unit",
+        "unit": "%/°C",
+        "required": false
+      },
+      {
+        "key": "length",
+        "label": "Largo",
+        "kind": "quantity",
+        "unit_hint": "m",
+        "required": true
+      },
+      {
+        "key": "width",
+        "label": "Ancho",
+        "kind": "quantity",
+        "unit_hint": "m",
+        "required": true
+      },
+      {
+        "key": "max_system_voltage",
+        "label": "Tensión máxima del sistema",
+        "kind": "quantity",
+        "unit_hint": "V",
+        "required": true
+      },
+      {
+        "key": "max_series_fuse",
+        "label": "Fusible en serie máximo",
+        "kind": "quantity",
+        "unit_hint": "A",
+        "required": false
+      },
+      {
+        "key": "weight",
+        "label": "Peso",
+        "kind": "quantity",
+        "unit_hint": "kg",
+        "required": false
+      }
     ],
     "inverter": [
-      { "key": "type", "label": "Tipo", "kind": "enum", "options": ["grid_tie", "hybrid", "off_grid"], "required": true },
-      { "key": "phases", "label": "Fases de salida", "kind": "enum", "options": ["single_phase", "split_phase", "three_phase"], "required": true },
-      { "key": "ac_nominal_power", "label": "Potencia AC nominal", "kind": "quantity", "unit_hint": "W", "required": true },
-      { "key": "ac_voltage", "label": "Tensión AC nominal", "kind": "quantity", "unit_hint": "V", "required": true },
-      { "key": "frequency", "label": "Frecuencia", "kind": "quantity", "unit_hint": "Hz", "required": true },
-      { "key": "max_dc_voltage", "label": "Tensión DC máxima absoluta", "kind": "quantity", "unit_hint": "V", "required": true },
-      { "key": "mppt_min_voltage", "label": "Ventana MPPT: mínima", "kind": "quantity", "unit_hint": "V", "required": true },
-      { "key": "mppt_max_voltage", "label": "Ventana MPPT: máxima", "kind": "quantity", "unit_hint": "V", "required": true },
-      { "key": "start_voltage", "label": "Tensión de arranque", "kind": "quantity", "unit_hint": "V", "required": true },
-      { "key": "mppt_count", "label": "Número de MPPT", "kind": "integer", "required": true },
-      { "key": "max_input_current_per_mppt", "label": "Corriente máxima de entrada por MPPT", "kind": "quantity", "unit_hint": "A", "required": true },
-      { "key": "max_short_circuit_current_per_mppt", "label": "Corriente de cortocircuito máxima por MPPT", "kind": "quantity", "unit_hint": "A", "required": true },
-      { "key": "max_dc_power", "label": "Potencia DC máxima admitida", "kind": "quantity", "unit_hint": "W", "required": false },
-      { "key": "battery_voltage_min", "label": "Tensión de batería: mínima", "kind": "quantity", "unit_hint": "V", "required": false },
-      { "key": "battery_voltage_max", "label": "Tensión de batería: máxima", "kind": "quantity", "unit_hint": "V", "required": false },
-      { "key": "export_capable", "label": "Puede exportar a la red", "kind": "boolean", "required": false },
-      { "key": "anti_islanding", "label": "Protección anti-isla certificada", "kind": "boolean", "required": false }
+      {
+        "key": "type",
+        "label": "Tipo",
+        "kind": "enum",
+        "options": [
+          "grid_tie",
+          "hybrid",
+          "off_grid"
+        ],
+        "required": true
+      },
+      {
+        "key": "phases",
+        "label": "Fases de salida",
+        "kind": "enum",
+        "options": [
+          "single_phase",
+          "split_phase",
+          "three_phase"
+        ],
+        "required": true
+      },
+      {
+        "key": "ac_nominal_power",
+        "label": "Potencia AC nominal",
+        "kind": "quantity",
+        "unit_hint": "W",
+        "required": true
+      },
+      {
+        "key": "ac_voltage",
+        "label": "Tensión AC nominal",
+        "kind": "quantity",
+        "unit_hint": "V",
+        "required": true
+      },
+      {
+        "key": "frequency",
+        "label": "Frecuencia",
+        "kind": "quantity",
+        "unit_hint": "Hz",
+        "required": true
+      },
+      {
+        "key": "max_dc_voltage",
+        "label": "Tensión DC máxima absoluta",
+        "kind": "quantity",
+        "unit_hint": "V",
+        "required": true
+      },
+      {
+        "key": "mppt_min_voltage",
+        "label": "Ventana MPPT: mínima",
+        "kind": "quantity",
+        "unit_hint": "V",
+        "required": true
+      },
+      {
+        "key": "mppt_max_voltage",
+        "label": "Ventana MPPT: máxima",
+        "kind": "quantity",
+        "unit_hint": "V",
+        "required": true
+      },
+      {
+        "key": "start_voltage",
+        "label": "Tensión de arranque",
+        "kind": "quantity",
+        "unit_hint": "V",
+        "required": true
+      },
+      {
+        "key": "mppt_count",
+        "label": "Número de MPPT",
+        "kind": "integer",
+        "required": true
+      },
+      {
+        "key": "max_input_current_per_mppt",
+        "label": "Corriente máxima de entrada por MPPT",
+        "kind": "quantity",
+        "unit_hint": "A",
+        "required": true
+      },
+      {
+        "key": "max_short_circuit_current_per_mppt",
+        "label": "Corriente de cortocircuito máxima por MPPT",
+        "kind": "quantity",
+        "unit_hint": "A",
+        "required": true
+      },
+      {
+        "key": "max_dc_power",
+        "label": "Potencia DC máxima admitida",
+        "kind": "quantity",
+        "unit_hint": "W",
+        "required": false
+      },
+      {
+        "key": "battery_voltage_min",
+        "label": "Tensión de batería: mínima",
+        "kind": "quantity",
+        "unit_hint": "V",
+        "required": false
+      },
+      {
+        "key": "battery_voltage_max",
+        "label": "Tensión de batería: máxima",
+        "kind": "quantity",
+        "unit_hint": "V",
+        "required": false
+      },
+      {
+        "key": "export_capable",
+        "label": "Puede exportar a la red",
+        "kind": "boolean",
+        "required": false
+      },
+      {
+        "key": "anti_islanding",
+        "label": "Protección anti-isla certificada",
+        "kind": "boolean",
+        "required": false
+      }
     ],
     "battery": [
-      { "key": "chemistry", "label": "Química", "kind": "enum", "options": ["lfp", "nmc", "lead_acid", "other"], "required": true },
-      { "key": "nominal_energy", "label": "Energía nominal", "kind": "quantity", "unit_hint": "kWh", "required": true },
-      { "key": "nominal_voltage", "label": "Tensión nominal", "kind": "quantity", "unit_hint": "V", "required": true },
-      { "key": "max_depth_of_discharge", "label": "Profundidad de descarga máxima", "kind": "fixed_unit", "unit": "%", "required": true },
-      { "key": "max_continuous_discharge_current", "label": "Corriente de descarga continua máxima", "kind": "quantity", "unit_hint": "A", "required": true },
-      { "key": "max_continuous_charge_current", "label": "Corriente de carga continua máxima", "kind": "quantity", "unit_hint": "A", "required": true },
-      { "key": "bms", "label": "BMS integrado", "kind": "boolean", "required": true },
-      { "key": "peak_discharge_current", "label": "Corriente de descarga pico", "kind": "quantity", "unit_hint": "A", "required": false },
-      { "key": "round_trip_efficiency", "label": "Eficiencia de ida y vuelta", "kind": "fixed_unit", "unit": "%", "required": false },
-      { "key": "cycle_life", "label": "Ciclos de vida (según condiciones de la ficha)", "kind": "integer", "required": false }
+      {
+        "key": "chemistry",
+        "label": "Química",
+        "kind": "enum",
+        "options": [
+          "lfp",
+          "nmc",
+          "lead_acid",
+          "other"
+        ],
+        "required": true
+      },
+      {
+        "key": "nominal_energy",
+        "label": "Energía nominal",
+        "kind": "quantity",
+        "unit_hint": "kWh",
+        "required": true
+      },
+      {
+        "key": "nominal_voltage",
+        "label": "Tensión nominal",
+        "kind": "quantity",
+        "unit_hint": "V",
+        "required": true
+      },
+      {
+        "key": "max_depth_of_discharge",
+        "label": "Profundidad de descarga máxima",
+        "kind": "fixed_unit",
+        "unit": "%",
+        "required": true
+      },
+      {
+        "key": "max_continuous_discharge_current",
+        "label": "Corriente de descarga continua máxima",
+        "kind": "quantity",
+        "unit_hint": "A",
+        "required": true
+      },
+      {
+        "key": "max_continuous_charge_current",
+        "label": "Corriente de carga continua máxima",
+        "kind": "quantity",
+        "unit_hint": "A",
+        "required": true
+      },
+      {
+        "key": "bms",
+        "label": "BMS integrado",
+        "kind": "boolean",
+        "required": true
+      },
+      {
+        "key": "peak_discharge_current",
+        "label": "Corriente de descarga pico",
+        "kind": "quantity",
+        "unit_hint": "A",
+        "required": false
+      },
+      {
+        "key": "round_trip_efficiency",
+        "label": "Eficiencia de ida y vuelta",
+        "kind": "fixed_unit",
+        "unit": "%",
+        "required": false
+      },
+      {
+        "key": "cycle_life",
+        "label": "Ciclos de vida (según condiciones de la ficha)",
+        "kind": "integer",
+        "required": false
+      }
     ],
     "protection": [
-      { "key": "device", "label": "Dispositivo", "kind": "enum", "options": ["fuse", "breaker", "disconnect", "spd", "rcd"], "required": true },
-      { "key": "current_type", "label": "Tipo de corriente", "kind": "enum", "options": ["ac", "dc"], "required": true },
-      { "key": "rated_voltage", "label": "Tensión nominal", "kind": "quantity", "unit_hint": "V", "required": true },
-      { "key": "rated_current", "label": "Corriente nominal", "kind": "quantity", "unit_hint": "A", "required": true },
-      { "key": "breaking_capacity", "label": "Capacidad de interrupción", "kind": "quantity", "unit_hint": "kA", "required": true },
-      { "key": "poles", "label": "Polos", "kind": "integer", "required": false }
+      {
+        "key": "device",
+        "label": "Dispositivo",
+        "kind": "enum",
+        "options": [
+          "fuse",
+          "breaker",
+          "disconnect",
+          "spd",
+          "rcd"
+        ],
+        "required": true
+      },
+      {
+        "key": "current_type",
+        "label": "Tipo de corriente",
+        "kind": "enum",
+        "options": [
+          "ac",
+          "dc"
+        ],
+        "required": true
+      },
+      {
+        "key": "rated_voltage",
+        "label": "Tensión nominal",
+        "kind": "quantity",
+        "unit_hint": "V",
+        "required": true
+      },
+      {
+        "key": "rated_current",
+        "label": "Corriente nominal",
+        "kind": "quantity",
+        "unit_hint": "A",
+        "required": true
+      },
+      {
+        "key": "breaking_capacity",
+        "label": "Capacidad de interrupción",
+        "kind": "quantity",
+        "unit_hint": "kA",
+        "required": true
+      },
+      {
+        "key": "poles",
+        "label": "Polos",
+        "kind": "integer",
+        "required": false
+      }
     ]
   }
 }

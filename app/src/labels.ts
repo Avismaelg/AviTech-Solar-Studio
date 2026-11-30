@@ -83,6 +83,20 @@ const LABELS: Record<string, string> = {
   rcd: "Diferencial (RCD)",
   ac: "AC",
   dc: "DC",
+  orientation: "Orientación",
+  portrait: "Vertical",
+  landscape: "Horizontal",
+  modules_area: "Área de módulos",
+  usable_area: "Área utilizable",
+  loop_resistance: "Resistencia del bucle",
+  voltage_drop: "Caída de tensión",
+  voltage_drop_percent: "Caída de tensión (%)",
+  ampacity_validated: "Ampacidad validada",
+  voc_module_t_min: "Voc del módulo a temperatura mínima",
+  series_min: "Módulos en serie: mínimo",
+  series_max: "Módulos en serie: máximo",
+  parallel_max_per_mppt: "Strings por MPPT: máximo",
+  configuration_valid: "Configuración válida",
 };
 
 export const label = (code: string | null | undefined): string => (code == null ? "—" : LABELS[code] ?? code);
