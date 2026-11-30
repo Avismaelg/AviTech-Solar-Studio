@@ -1381,6 +1381,79 @@
           "maximum": 10
         }
       }
+    },
+    "calc.inverter_check": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "inverter_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "inverter_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "dc_power_kwp": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "export_required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "calc.protection_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project_id",
+        "protection_id",
+        "current_type",
+        "max_voltage_v",
+        "operating_current_a"
+      ],
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "protection_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "current_type": {
+          "enum": [
+            "ac",
+            "dc"
+          ]
+        },
+        "max_voltage_v": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "operating_current_a": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "available_fault_current_ka": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "fault_current_source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        }
+      }
     }
   }
 }

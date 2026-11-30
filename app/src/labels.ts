@@ -97,6 +97,10 @@ const LABELS: Record<string, string> = {
   series_max: "Módulos en serie: máximo",
   parallel_max_per_mppt: "Strings por MPPT: máximo",
   configuration_valid: "Configuración válida",
+  compatibility: "Compatibilidad",
+  compatible: "Compatible según ficha",
+  incompatible: "Incompatible (excluido)",
+  review_required: "Requiere revisión técnica",
 };
 
 export const label = (code: string | null | undefined): string => (code == null ? "—" : LABELS[code] ?? code);

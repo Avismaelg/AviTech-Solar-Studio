@@ -202,7 +202,7 @@ describe("Electrical", () => {
   it("says there is no complete equipment instead of offering made-up options", async () => {
     respond((_, args) => Promise.resolve(args?.command === "catalog.list" ? ok({ equipment: [] }) : ok({})));
     render(<Electrical projectId="00000000-0000-4000-8000-000000000000" />);
-    expect((await screen.findAllByText("Sin equipos completos en el catálogo")).length).toBe(2);
+    expect((await screen.findAllByText("Sin equipos completos en el catálogo")).length).toBe(4); // inverter, module, inverter, protection
   });
 
   it("shows each string check with its equation and marks failures", async () => {
@@ -216,10 +216,11 @@ describe("Electrical", () => {
       args?.command === "catalog.list" ? ok({ equipment }) : args?.command === "calc.string_check" ? ok(result) : ok({})));
     render(<Electrical projectId="00000000-0000-4000-8000-000000000000" />);
     await screen.findAllByText(/Fabricante de prueba M/);
-    const selects = document.querySelectorAll("form")[0].querySelectorAll("select");
+    const stringForm = document.querySelectorAll("form")[1]; // [0] inverter check, [1] strings
+    const selects = stringForm.querySelectorAll("select");
     fireEvent.change(selects[0], { target: { value: "m" } });
     fireEvent.change(selects[1], { target: { value: "m" } });
-    fireEvent.submit(document.querySelectorAll("form")[0]);
+    fireEvent.submit(stringForm);
     expect(await screen.findByText("No cumple")).toBeTruthy();
     expect(screen.getByText(/= 546.0 V/)).toBeTruthy();
     expect(screen.getByText(/Longitudes válidas: 4 a 9/)).toBeTruthy();
@@ -232,5 +233,26 @@ describe("SurfaceSketch with layout", () => {
       azimuth_deg: null, height_m: null, edge_setback_m: 0, provenance: "measured", exclusions: [] }}
       modules={[[[0, 0], [1, 0], [1, 2], [0, 2]], [[1, 0], [2, 0], [2, 2], [1, 2]]]} />);
     expect(document.querySelectorAll("polygon.sk-module")).toHaveLength(2);
+  });
+});
+
+describe("Inverter check", () => {
+  it("shows 'review required' distinctly from pass and fail", async () => {
+    const equipment = [{ equipment_id: "i", manufacturer: "Fabricante de prueba", model: "I", current: { revision: 1 } }];
+    const result = { ...baseResult, status: "preliminary", outputs: [{ name: "compatibility", value: "review_required", unit: null }],
+      details: { checks: [
+        { test: "frequency", label: "Frecuencia", result: "pass", detail: "60 Hz" },
+        { test: "phases", label: "Fases", result: "review", detail: "single_phase en split_phase" },
+      ] } };
+    respond((_, args) => Promise.resolve(
+      args?.command === "catalog.list" ? ok({ equipment }) : args?.command === "calc.inverter_check" ? ok(result) : ok({})));
+    render(<Electrical projectId="00000000-0000-4000-8000-000000000000" />);
+    await screen.findAllByText(/Fabricante de prueba I/);
+    const form = document.querySelectorAll("form")[0];
+    fireEvent.change(form.querySelector("select")!, { target: { value: "i" } });
+    fireEvent.submit(form);
+    expect(await screen.findByText("Requiere revisión")).toBeTruthy();
+    expect(screen.getByText("Cumple")).toBeTruthy();
+    expect(screen.getByText("Requiere revisión técnica")).toBeTruthy();
   });
 });

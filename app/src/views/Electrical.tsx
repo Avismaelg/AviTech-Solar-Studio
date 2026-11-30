@@ -121,11 +121,116 @@ function StringCheck({ projectId }: { projectId: string }) {
   );
 }
 
+
+type DeviceCheck = { test: string; label: string; result: "pass" | "fail" | "review"; detail: string };
+const RESULT: Record<DeviceCheck["result"], [string, string]> = {
+  pass: ["Cumple", "status-recorded"], fail: ["No cumple", "status-missing"], review: ["Requiere revisión", "status-unknown"],
+};
+
+function DeviceChecks({ result }: { result?: CalcResult }) {
+  const checks = (result?.details as { checks?: DeviceCheck[] } | undefined)?.checks;
+  if (!checks) return null;
+  return (
+    <table className="list checks">
+      <thead><tr><th>Comprobación</th><th>Datos</th><th>Resultado</th></tr></thead>
+      <tbody>
+        {checks.map((c) => (
+          <tr key={c.test}>
+            <td>{c.label}</td>
+            <td>{c.detail}</td>
+            <td><span className={`status ${RESULT[c.result][1]}`}>{RESULT[c.result][0]}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function InverterCheck({ projectId }: { projectId: string }) {
+  const [inverter, setInverter] = useState("");
+  const [dc, setDc] = useState("");
+  const [exportRequired, setExportRequired] = useState(false);
+  const [result, setResult] = useState<CalcResult>();
+  const [error, setError] = useState<EngineError>();
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError(undefined);
+    try {
+      setResult((await call<CalcResult>("calc.inverter_check", compact({
+        project_id: projectId, inverter_id: inverter, dc_power_kwp: numberOrNull(dc, "Potencia DC"), export_required: exportRequired,
+      }))).data);
+    } catch (err) {
+      setResult(undefined);
+      setError(asEngineError(err));
+    }
+  }
+
+  return (
+    <form className="card form-grid" onSubmit={submit}>
+      <h3>Inversor frente a la acometida y la topología (RF-12)</h3>
+      <EquipmentSelect category="inverter" label="Inversor" value={inverter} onChange={setInverter} />
+      <label>Potencia DC instalada (kWp, opcional)<input inputMode="decimal" value={dc} onChange={(e) => setDc(e.target.value)} /></label>
+      <label className="inline"><input type="checkbox" checked={exportRequired} onChange={(e) => setExportRequired(e.target.checked)} /> Se requiere exportar a la red</label>
+      <p className="muted">Usa la topología del proyecto y el tipo, la tensión y la frecuencia de la acometida registrados en el levantamiento.</p>
+      <ErrorBox error={error} />
+      <div className="actions"><button type="submit">Comprobar inversor</button></div>
+      <DeviceChecks result={result} />
+      {result && <CalcResultView result={result} />}
+    </form>
+  );
+}
+
+function ProtectionCheck({ projectId }: { projectId: string }) {
+  const [device, setDevice] = useState("");
+  const [f, setF] = useState({ type: "dc", voltage: "", current: "", fault: "", source: "" });
+  const [result, setResult] = useState<CalcResult>();
+  const [error, setError] = useState<EngineError>();
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError(undefined);
+    try {
+      setResult((await call<CalcResult>("calc.protection_check", compact({
+        project_id: projectId, protection_id: device, current_type: f.type,
+        max_voltage_v: requiredNumber(f.voltage, "Tensión máxima del circuito"),
+        operating_current_a: requiredNumber(f.current, "Corriente de operación"),
+        available_fault_current_ka: numberOrNull(f.fault, "Corriente de falla"), fault_current_source: textOrNull(f.source),
+      }))).data);
+    } catch (err) {
+      setResult(undefined);
+      setError(asEngineError(err));
+    }
+  }
+
+  return (
+    <form className="card form-grid" onSubmit={submit}>
+      <h3>Protección frente al circuito (RF-14)</h3>
+      <EquipmentSelect category="protection" label="Dispositivo" value={device} onChange={setDevice} />
+      <label>Tipo de circuito
+        <select value={f.type} onChange={set("type")}><option value="dc">DC</option><option value="ac">AC</option></select>
+      </label>
+      <label>Tensión máxima del circuito (V)<input required inputMode="decimal" value={f.voltage} placeholder="DC: Voc máxima del string" onChange={set("voltage")} /></label>
+      <label>Corriente de operación (A)<input required inputMode="decimal" value={f.current} onChange={set("current")} /></label>
+      <label>Corriente de falla disponible (kA)<input inputMode="decimal" value={f.fault} onChange={set("fault")} /></label>
+      <label className="wide">Fuente de la corriente de falla<input value={f.source} placeholder="distribuidora, estudio, cálculo…" onChange={set("source")} /></label>
+      <p className="muted">Sin corriente de falla ni su fuente no se valida. No sustituye la revisión de interconexión.</p>
+      <ErrorBox error={error} />
+      <div className="actions"><button type="submit">Comprobar protección</button></div>
+      <DeviceChecks result={result} />
+      {result && <CalcResultView result={result} />}
+    </form>
+  );
+}
+
 export function Electrical({ projectId }: { projectId: string }) {
   return (
     <div>
+      <InverterCheck projectId={projectId} />
       <StringCheck projectId={projectId} />
       <VoltageDrop projectId={projectId} />
+      <ProtectionCheck projectId={projectId} />
     </div>
   );
 }
