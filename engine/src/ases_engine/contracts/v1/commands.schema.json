@@ -8,299 +8,1199 @@
       "type": "string",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
     },
-    "short_text": { "type": "string", "minLength": 1, "maxLength": 200 },
-    "long_text": { "type": "string", "minLength": 1, "maxLength": 4000 },
+    "short_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "long_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
     "timestamp": {
       "type": "string",
       "minLength": 10,
       "maxLength": 40,
       "description": "ISO 8601; validated by the engine (datetime.fromisoformat)."
     },
-    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
     "client": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "name": { "$ref": "#/$defs/short_text" },
-        "contact": { "type": ["string", "null"], "maxLength": 500 }
+        "name": {
+          "$ref": "#/$defs/short_text"
+        },
+        "contact": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500
+        }
       }
     },
     "location": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "address": { "type": ["string", "null"], "maxLength": 500 },
-        "municipality": { "type": ["string", "null"], "maxLength": 200 },
-        "province": { "type": ["string", "null"], "maxLength": 200 },
-        "latitude": { "type": ["number", "null"], "minimum": -90, "maximum": 90 },
-        "longitude": { "type": ["number", "null"], "minimum": -180, "maximum": 180 }
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500
+        },
+        "municipality": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        },
+        "province": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        },
+        "latitude": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -180,
+          "maximum": 180
+        }
       }
     },
     "project_fields": {
       "type": "object",
       "properties": {
-        "name": { "$ref": "#/$defs/short_text" },
-        "client": { "$ref": "#/$defs/client" },
-        "location": { "$ref": "#/$defs/location" },
-        "objective": { "type": ["string", "null"], "maxLength": 4000 },
-        "responsible": { "type": ["string", "null"], "maxLength": 200 },
-        "topology": { "enum": ["on_grid", "hybrid", "off_grid", null] }
+        "name": {
+          "$ref": "#/$defs/short_text"
+        },
+        "client": {
+          "$ref": "#/$defs/client"
+        },
+        "location": {
+          "$ref": "#/$defs/location"
+        },
+        "objective": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "responsible": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        },
+        "topology": {
+          "enum": [
+            "on_grid",
+            "hybrid",
+            "off_grid",
+            null
+          ]
+        }
       }
     },
     "measurement_fields": {
       "type": "object",
       "properties": {
-        "value": { "type": ["number", "null"] },
-        "value_text": { "type": ["string", "null"], "maxLength": 1000 },
-        "unit": { "type": ["string", "null"], "maxLength": 50 },
-        "measured_at": { "oneOf": [{ "$ref": "#/$defs/timestamp" }, { "type": "null" }] },
-        "method": { "type": ["string", "null"], "maxLength": 500 },
-        "instrument": { "type": ["string", "null"], "maxLength": 500 },
-        "operator": { "type": ["string", "null"], "maxLength": 200 },
-        "provenance": { "enum": ["measured", "documentary", "estimated", "unknown"] },
-        "unknown_reason": { "type": ["string", "null"], "maxLength": 1000 },
-        "evidence_id": { "oneOf": [{ "$ref": "#/$defs/uuid" }, { "type": "null" }] },
-        "notes": { "type": ["string", "null"], "maxLength": 4000 }
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "value_text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 50
+        },
+        "measured_at": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500
+        },
+        "instrument": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500
+        },
+        "operator": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        },
+        "provenance": {
+          "enum": [
+            "measured",
+            "documentary",
+            "estimated",
+            "unknown"
+          ]
+        },
+        "unknown_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        },
+        "evidence_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        }
       }
     },
-
     "project.create": {
-      "allOf": [{ "$ref": "#/$defs/project_fields" }],
+      "allOf": [
+        {
+          "$ref": "#/$defs/project_fields"
+        }
+      ],
       "type": "object",
-      "required": ["name", "client"],
-      "properties": { "client": { "required": ["name"] } },
+      "required": [
+        "name",
+        "client"
+      ],
+      "properties": {
+        "client": {
+          "required": [
+            "name"
+          ]
+        }
+      },
       "unevaluatedProperties": false
     },
     "project.get": {
       "type": "object",
-      "required": ["project_id"],
+      "required": [
+        "project_id"
+      ],
       "additionalProperties": false,
-      "properties": { "project_id": { "$ref": "#/$defs/uuid" } }
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
     },
     "project.list": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "query": { "type": "string", "maxLength": 200 },
-        "include_archived": { "type": "boolean" }
+        "query": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "include_archived": {
+          "type": "boolean"
+        }
       }
     },
     "project.update": {
       "type": "object",
-      "required": ["project_id", "changes"],
+      "required": [
+        "project_id",
+        "changes"
+      ],
       "additionalProperties": false,
       "properties": {
-        "project_id": { "$ref": "#/$defs/uuid" },
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
         "changes": {
-          "allOf": [{ "$ref": "#/$defs/project_fields" }],
+          "allOf": [
+            {
+              "$ref": "#/$defs/project_fields"
+            }
+          ],
           "minProperties": 1,
           "unevaluatedProperties": false
         },
-        "reason": { "type": ["string", "null"], "maxLength": 1000 }
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        }
       }
     },
     "project.duplicate": {
       "type": "object",
-      "required": ["project_id"],
+      "required": [
+        "project_id"
+      ],
       "additionalProperties": false,
-      "properties": { "project_id": { "$ref": "#/$defs/uuid" } }
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
     },
     "project.archive": {
       "type": "object",
-      "required": ["project_id"],
+      "required": [
+        "project_id"
+      ],
       "additionalProperties": false,
       "properties": {
-        "project_id": { "$ref": "#/$defs/uuid" },
-        "reason": { "type": ["string", "null"], "maxLength": 1000 }
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        }
       }
     },
-
     "evidence.add": {
       "type": "object",
-      "required": ["project_id", "source_path", "kind"],
+      "required": [
+        "project_id",
+        "source_path",
+        "kind"
+      ],
       "additionalProperties": false,
       "properties": {
-        "project_id": { "$ref": "#/$defs/uuid" },
-        "source_path": { "type": "string", "minLength": 1, "maxLength": 1024 },
-        "kind": { "enum": ["photo", "plan", "invoice", "document"] },
-        "description": { "type": ["string", "null"], "maxLength": 1000 }
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "source_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "kind": {
+          "enum": [
+            "photo",
+            "plan",
+            "invoice",
+            "document"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        }
       }
     },
     "evidence.list": {
       "type": "object",
-      "required": ["project_id"],
+      "required": [
+        "project_id"
+      ],
       "additionalProperties": false,
-      "properties": { "project_id": { "$ref": "#/$defs/uuid" } }
-    },
-
-    "measurement.record": {
-      "allOf": [{ "$ref": "#/$defs/measurement_fields" }],
-      "type": "object",
-      "required": ["project_id", "parameter", "provenance"],
       "properties": {
-        "project_id": { "$ref": "#/$defs/uuid" },
-        "parameter": { "type": "string", "pattern": "^[a-z][a-z0-9_.]{0,99}$" }
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
+    },
+    "measurement.record": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/measurement_fields"
+        }
+      ],
+      "type": "object",
+      "required": [
+        "project_id",
+        "parameter",
+        "provenance"
+      ],
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "parameter": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.]{0,99}$"
+        }
       },
       "unevaluatedProperties": false
     },
     "measurement.correct": {
-      "allOf": [{ "$ref": "#/$defs/measurement_fields" }],
+      "allOf": [
+        {
+          "$ref": "#/$defs/measurement_fields"
+        }
+      ],
       "type": "object",
-      "required": ["measurement_id", "change_reason"],
+      "required": [
+        "measurement_id",
+        "change_reason"
+      ],
       "properties": {
-        "measurement_id": { "$ref": "#/$defs/uuid" },
-        "change_reason": { "$ref": "#/$defs/long_text" }
+        "measurement_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "change_reason": {
+          "$ref": "#/$defs/long_text"
+        }
       },
       "unevaluatedProperties": false
     },
     "measurement.list": {
       "type": "object",
-      "required": ["project_id"],
+      "required": [
+        "project_id"
+      ],
       "additionalProperties": false,
-      "properties": { "project_id": { "$ref": "#/$defs/uuid" } }
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
     },
     "measurement.history": {
       "type": "object",
-      "required": ["measurement_id"],
-      "additionalProperties": false,
-      "properties": { "measurement_id": { "$ref": "#/$defs/uuid" } }
-    },
-
-    "survey.catalog": { "type": "object", "additionalProperties": false, "properties": {} },
-    "survey.requirements": {
-      "type": "object",
-      "required": ["project_id"],
-      "additionalProperties": false,
-      "properties": { "project_id": { "$ref": "#/$defs/uuid" } }
-    },
-
-    "load.add": {
-      "type": "object",
-      "required": ["project_id", "name", "power_w", "quantity", "hours_per_day", "provenance"],
+      "required": [
+        "measurement_id"
+      ],
       "additionalProperties": false,
       "properties": {
-        "project_id": { "$ref": "#/$defs/uuid" },
-        "name": { "$ref": "#/$defs/short_text" },
-        "power_w": { "type": "number", "exclusiveMinimum": 0 },
-        "quantity": { "type": "integer", "minimum": 1 },
-        "hours_per_day": { "type": "number", "minimum": 0, "maximum": 24 },
-        "utilization_factor": { "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 1 },
-        "simultaneity_factor": { "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 1 },
-        "phase": { "enum": ["L1", "L2", "L3", "L1-L2", "L2-L3", "L1-L3", "three_phase", null] },
-        "criticality": { "enum": ["critical", "essential", "non_critical", null] },
-        "provenance": { "enum": ["measured", "documentary", "estimated"] },
-        "notes": { "type": ["string", "null"], "maxLength": 4000 }
+        "measurement_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
+    },
+    "survey.catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "survey.requirements": {
+      "type": "object",
+      "required": [
+        "project_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
+    },
+    "load.add": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "name",
+        "power_w",
+        "quantity",
+        "hours_per_day",
+        "provenance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "name": {
+          "$ref": "#/$defs/short_text"
+        },
+        "power_w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hours_per_day": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "utilization_factor": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "simultaneity_factor": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "phase": {
+          "enum": [
+            "L1",
+            "L2",
+            "L3",
+            "L1-L2",
+            "L2-L3",
+            "L1-L3",
+            "three_phase",
+            null
+          ]
+        },
+        "criticality": {
+          "enum": [
+            "critical",
+            "essential",
+            "non_critical",
+            null
+          ]
+        },
+        "provenance": {
+          "enum": [
+            "measured",
+            "documentary",
+            "estimated"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        }
       }
     },
     "load.set_schedule": {
       "type": "object",
-      "required": ["load_id", "windows"],
+      "required": [
+        "load_id",
+        "windows"
+      ],
       "additionalProperties": false,
       "properties": {
-        "load_id": { "$ref": "#/$defs/uuid" },
+        "load_id": {
+          "$ref": "#/$defs/uuid"
+        },
         "windows": {
           "type": "array",
           "maxItems": 48,
           "items": {
             "type": "object",
-            "required": ["from", "to"],
+            "required": [
+              "from",
+              "to"
+            ],
             "additionalProperties": false,
             "properties": {
-              "from": { "type": "string", "pattern": "^\\d{2}:\\d{2}$" },
-              "to": { "type": "string", "pattern": "^\\d{2}:\\d{2}$" }
+              "from": {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$"
+              }
             }
           }
         },
-        "reason": { "type": ["string", "null"], "maxLength": 1000 }
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        }
       }
     },
     "profile.import_csv": {
       "type": "object",
-      "required": ["project_id", "source_path", "timezone", "resolution_minutes", "quantity", "unit",
-                   "timestamp_convention", "provenance"],
+      "required": [
+        "project_id",
+        "source_path",
+        "timezone",
+        "resolution_minutes",
+        "quantity",
+        "unit",
+        "timestamp_convention",
+        "provenance"
+      ],
       "additionalProperties": false,
       "properties": {
-        "project_id": { "$ref": "#/$defs/uuid" },
-        "source_path": { "type": "string", "minLength": 1, "maxLength": 1024 },
-        "name": { "type": ["string", "null"], "maxLength": 200 },
-        "timezone": { "type": "string", "minLength": 1, "maxLength": 64 },
-        "resolution_minutes": { "enum": [5, 10, 15, 30, 60] },
-        "quantity": { "enum": ["power", "energy"] },
-        "unit": { "type": "string", "minLength": 1, "maxLength": 20 },
-        "timestamp_convention": { "enum": ["interval_start", "interval_end"] },
-        "provenance": { "enum": ["measured", "documentary"] }
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "source_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "resolution_minutes": {
+          "enum": [
+            5,
+            10,
+            15,
+            30,
+            60
+          ]
+        },
+        "quantity": {
+          "enum": [
+            "power",
+            "energy"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "timestamp_convention": {
+          "enum": [
+            "interval_start",
+            "interval_end"
+          ]
+        },
+        "provenance": {
+          "enum": [
+            "measured",
+            "documentary"
+          ]
+        }
       }
     },
     "profile.list": {
       "type": "object",
-      "required": ["project_id"],
+      "required": [
+        "project_id"
+      ],
       "additionalProperties": false,
-      "properties": { "project_id": { "$ref": "#/$defs/uuid" } }
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
     },
     "calc.estimated_profile": {
       "type": "object",
-      "required": ["project_id"],
+      "required": [
+        "project_id"
+      ],
       "additionalProperties": false,
-      "properties": { "project_id": { "$ref": "#/$defs/uuid" } }
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
     },
     "load.list": {
       "type": "object",
-      "required": ["project_id"],
-      "additionalProperties": false,
-      "properties": { "project_id": { "$ref": "#/$defs/uuid" } }
-    },
-
-    "invoice.add": {
-      "type": "object",
-      "required": ["project_id", "previous_reading_date", "current_reading_date", "energy_kwh"],
+      "required": [
+        "project_id"
+      ],
       "additionalProperties": false,
       "properties": {
-        "project_id": { "$ref": "#/$defs/uuid" },
-        "previous_reading_date": { "$ref": "#/$defs/date" },
-        "current_reading_date": { "$ref": "#/$defs/date" },
-        "energy_kwh": { "type": "number", "minimum": 0 },
-        "demand_kw": { "type": ["number", "null"], "minimum": 0 },
-        "reading_type": { "enum": ["actual", "estimated_by_utility", null] },
-        "tariff_code": { "oneOf": [{ "type": "string", "pattern": "^[A-Za-z0-9_-]{1,20}$" }, { "type": "null" }] },
-        "charges_total": { "type": ["number", "null"], "minimum": 0 },
-        "currency": { "oneOf": [{ "type": "string", "pattern": "^[A-Z]{3}$" }, { "type": "null" }] },
-        "evidence_id": { "oneOf": [{ "$ref": "#/$defs/uuid" }, { "type": "null" }] },
-        "notes": { "type": ["string", "null"], "maxLength": 4000 }
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
+    },
+    "invoice.add": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "previous_reading_date",
+        "current_reading_date",
+        "energy_kwh"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "previous_reading_date": {
+          "$ref": "#/$defs/date"
+        },
+        "current_reading_date": {
+          "$ref": "#/$defs/date"
+        },
+        "energy_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "demand_kw": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "reading_type": {
+          "enum": [
+            "actual",
+            "estimated_by_utility",
+            null
+          ]
+        },
+        "tariff_code": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,20}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "charges_total": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "currency": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        }
       }
     },
     "invoice.list": {
       "type": "object",
-      "required": ["project_id"],
+      "required": [
+        "project_id"
+      ],
       "additionalProperties": false,
-      "properties": { "project_id": { "$ref": "#/$defs/uuid" } }
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
     },
     "invoice.import_csv": {
       "type": "object",
-      "required": ["project_id", "source_path"],
+      "required": [
+        "project_id",
+        "source_path"
+      ],
       "additionalProperties": false,
       "properties": {
-        "project_id": { "$ref": "#/$defs/uuid" },
-        "source_path": { "type": "string", "minLength": 1, "maxLength": 1024 }
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "source_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
       }
     },
     "calc.billing_summary": {
       "type": "object",
-      "required": ["project_id"],
+      "required": [
+        "project_id"
+      ],
       "additionalProperties": false,
-      "properties": { "project_id": { "$ref": "#/$defs/uuid" } }
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
     },
     "calc.diagnosis": {
       "type": "object",
-      "required": ["project_id"],
+      "required": [
+        "project_id"
+      ],
       "additionalProperties": false,
-      "properties": { "project_id": { "$ref": "#/$defs/uuid" } }
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
     },
-
     "calc.load_energy": {
       "type": "object",
-      "required": ["project_id"],
+      "required": [
+        "project_id"
+      ],
       "additionalProperties": false,
-      "properties": { "project_id": { "$ref": "#/$defs/uuid" } }
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
+    },
+    "point": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "polygon": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 500,
+      "items": {
+        "$ref": "#/$defs/point"
+      }
+    },
+    "equipment_param": {
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "integer",
+            "string",
+            "boolean"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 20
+        }
+      }
+    },
+    "equipment_params": {
+      "type": "object",
+      "maxProperties": 60,
+      "additionalProperties": {
+        "$ref": "#/$defs/equipment_param"
+      }
+    },
+    "surface.add": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "name",
+        "outline",
+        "provenance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "name": {
+          "$ref": "#/$defs/short_text"
+        },
+        "outline": {
+          "$ref": "#/$defs/polygon"
+        },
+        "tilt_deg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 90
+        },
+        "azimuth_deg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        },
+        "height_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "edge_setback_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "provenance": {
+          "enum": [
+            "measured",
+            "documentary",
+            "estimated"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        }
+      }
+    },
+    "surface.add_exclusion": {
+      "type": "object",
+      "required": [
+        "surface_id",
+        "kind",
+        "polygon"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "surface_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "kind": {
+          "enum": [
+            "obstacle",
+            "excluded_zone",
+            "walkway"
+          ]
+        },
+        "polygon": {
+          "$ref": "#/$defs/polygon"
+        },
+        "height_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        }
+      }
+    },
+    "surface.list": {
+      "type": "object",
+      "required": [
+        "project_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
+    },
+    "calc.surface_area": {
+      "type": "object",
+      "required": [
+        "surface_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "surface_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
+    },
+    "calc.pv_sizing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project_id",
+        "target_daily_energy_kwh",
+        "hsp",
+        "performance_ratio",
+        "module_power_w"
+      ],
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "target_daily_energy_kwh": {
+          "type": "number"
+        },
+        "hsp": {
+          "type": "number"
+        },
+        "performance_ratio": {
+          "type": "number"
+        },
+        "module_power_w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "provenance": {
+          "enum": [
+            "measured",
+            "documentary",
+            "estimated"
+          ]
+        }
+      }
+    },
+    "calc.battery_sizing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project_id",
+        "autonomy_h",
+        "depth_of_discharge",
+        "efficiency"
+      ],
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "critical_power_w": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "autonomy_h": {
+          "type": "number"
+        },
+        "depth_of_discharge": {
+          "type": "number"
+        },
+        "efficiency": {
+          "type": "number"
+        },
+        "reserve_fraction": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "provenance": {
+          "enum": [
+            "measured",
+            "documentary",
+            "estimated"
+          ]
+        }
+      }
+    },
+    "catalog.rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "catalog.add": {
+      "type": "object",
+      "required": [
+        "category",
+        "manufacturer",
+        "model",
+        "params",
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "enum": [
+            "pv_module",
+            "inverter",
+            "battery",
+            "protection"
+          ]
+        },
+        "manufacturer": {
+          "$ref": "#/$defs/short_text"
+        },
+        "model": {
+          "$ref": "#/$defs/short_text"
+        },
+        "params": {
+          "$ref": "#/$defs/equipment_params"
+        },
+        "source": {
+          "$ref": "#/$defs/long_text"
+        },
+        "datasheet_path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        }
+      }
+    },
+    "catalog.revise": {
+      "type": "object",
+      "required": [
+        "equipment_id",
+        "changes",
+        "source",
+        "change_reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "equipment_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "changes": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/equipment_param"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "source": {
+          "$ref": "#/$defs/long_text"
+        },
+        "change_reason": {
+          "$ref": "#/$defs/long_text"
+        },
+        "datasheet_path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        }
+      }
+    },
+    "catalog.list": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "enum": [
+            "pv_module",
+            "inverter",
+            "battery",
+            "protection"
+          ]
+        },
+        "query": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "complete_only": {
+          "type": "boolean"
+        }
+      }
+    },
+    "catalog.get": {
+      "type": "object",
+      "required": [
+        "equipment_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "equipment_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
     }
   }
 }

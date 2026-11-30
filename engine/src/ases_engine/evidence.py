@@ -49,11 +49,10 @@ def store_dir(workspace: Path) -> Path:
     return workspace / "evidence"
 
 
-def add(ctx: Context, params: dict) -> dict:
-    project_id = params["project_id"]
-    projects.require_editable(ctx.conn, project_id)
-
-    src = Path(params["source_path"])
+def ingest_file(root: Path, source_path: str) -> dict:
+    """Validate a PDF/JPG/PNG by content and copy it into `root`, content-addressed by SHA-256 (RNF-05).
+    Returns {relpath, sha256, size, media_type, original_name}. Shared by evidence and catalog datasheets."""
+    src = Path(source_path)
     if not src.is_absolute():
         raise _invalid("La ruta del archivo debe ser absoluta.")
     if src.is_symlink():
@@ -64,7 +63,6 @@ def add(ctx: Context, params: dict) -> dict:
     if not any(ext in exts for _, exts, _ in _TYPES.values()):
         raise _invalid("Tipo de archivo no admitido. Se aceptan PDF, JPG y PNG.", extension=ext)
 
-    root = store_dir(ctx.workspace)
     root.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256()
     size = 0
@@ -102,13 +100,20 @@ def add(ctx: Context, params: dict) -> dict:
     except BaseException:
         tmp.unlink(missing_ok=True)
         raise
+    return {"relpath": relpath.as_posix(), "sha256": sha, "size": size, "media_type": media_type,
+            "original_name": src.name[:255]}
 
+
+def add(ctx: Context, params: dict) -> dict:
+    project_id = params["project_id"]
+    projects.require_editable(ctx.conn, project_id)
+    f = ingest_file(store_dir(ctx.workspace), params["source_path"])
     evidence_id = str(uuid.uuid4())
     ctx.conn.execute(
         "INSERT INTO evidence (id, project_id, kind, original_name, stored_relpath, sha256, size_bytes, media_type,"
         " description, added_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (evidence_id, project_id, params["kind"], src.name[:255], relpath.as_posix(), sha, size, media_type,
-         params.get("description"), utcnow()),
+        (evidence_id, project_id, params["kind"], f["original_name"], f["relpath"], f["sha256"], f["size"],
+         f["media_type"], params.get("description"), utcnow()),
     )
     item = to_api(ctx, fetch(ctx.conn, project_id, evidence_id))
     audit(ctx.conn, "evidence", evidence_id, "create", new=item)
