@@ -136,3 +136,18 @@ tr.row-missing th { border-left: 3px solid var(--err-text); }
 .finding-blocking { border-left: 4px solid var(--err-text); }
 .finding-warning { border-left: 4px solid var(--warn-text); }
 .finding-info { border-left: 4px solid var(--info-text); }
+
+.mainnav { display: flex; gap: 0.25rem; }
+.surface-card { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 0.8rem; }
+.surface-head { display: flex; gap: 1rem; justify-content: space-between; align-items: flex-start; }
+.sketch { width: 320px; max-height: 240px; flex-shrink: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; }
+.sk-outline { fill: var(--ok-bg); stroke: var(--text); stroke-width: 0.05; vector-effect: non-scaling-stroke; }
+.sk-excl { fill: var(--err-bg); stroke: var(--err-text); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sk-walkway { fill: var(--warn-bg); stroke: var(--warn-text); }
+.sk-module { fill: var(--info-bg); stroke: var(--info-text); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sk-scale { stroke: var(--text); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.sk-text { fill: var(--muted); }
+.with-unit { display: flex; gap: 0.3rem; align-items: center; }
+.with-unit input { flex: 1; min-width: 0; }
+.with-unit input.unit { flex: 0 0 4.5rem; }
+label.req { color: var(--text); }

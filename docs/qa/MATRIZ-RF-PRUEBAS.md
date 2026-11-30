@@ -1,6 +1,6 @@
 # Matriz de trazabilidad RF → pruebas
 
-Fuente: ERS Apéndice B y criterios de aceptación de §3.2. Columna «Prueba automatizada»: ruta del test cuando exista; `—` si todavía no existe. Estado a 2026-11-28: motor con 146 pruebas en verde (`engine/tests/`), shell con 13 pruebas de UI (`app/src/ui.test.tsx`, Vitest) y 4 del puente Rust (`app/src-tauri/src/engine.rs`); CI verde en Windows y Linux (motor) y Windows (shell). RF-01 a RF-06 implementados en motor e interfaz; faltan pruebas E2E de la interfaz con la app real.
+Fuente: ERS Apéndice B y criterios de aceptación de §3.2. Columna «Prueba automatizada»: ruta del test cuando exista; `—` si todavía no existe. Estado a 2026-11-28: motor con 187 pruebas en verde (`engine/tests/`), shell con 17 pruebas de UI (`app/src/ui.test.tsx`, Vitest) y 4 del puente Rust (`app/src-tauri/src/engine.rs`); CI verde en Windows y Linux (motor) y Windows (shell). RF-01 a RF-06 implementados en motor e interfaz; faltan pruebas E2E de la interfaz con la app real.
 
 | RF | Nombre | Etapa | Caso | Criterio verificable (de la ERS) | Prueba automatizada | Estado |
 |---|---|---|---|---|---|---|
@@ -10,15 +10,15 @@ Fuente: ERS Apéndice B y criterios de aceptación de §3.2. Columna «Prueba au
 | RF-04 | Facturación | 1 | CP-02 | Facturas del mismo período no se suman; meses ausentes se informan | `engine/tests/test_invoices.py` (mismo período rechazado y no sumado, huecos informados sin rellenar, días reales, solapes → no calculable, CSV todo o nada) | Parcial — motor y UI; falta E2E |
 | RF-05 | Cargas y perfiles | 1 | CP-02 | 2 cargas × 1 kW × 3 h = 6 kWh; el perfil integra el total | `engine/tests/test_loads.py`, `engine/tests/test_profiles.py` (6 kWh; perfil de día tipo que integra el total; CSV con zona horaria, resolución, unidad y convención; huecos sin rellenar; cambio de horario) | Parcial — motor y UI; falta E2E |
 | RF-06 | Diagnóstico | 1 | — | Tierra sin verificar bloquea la aprobación; diferencia entre fases pide revisión | `engine/tests/test_diagnosis.py` (tierra sin verificar bloquea, diferencia entre fases → solicitud de revisión, lectura aislada, corriente > interruptor) | Parcial — sin umbrales normativos `[PENDIENTE]`; falta UI |
-| RF-07 | Geometría de techo | 2 | CP-03 | 10×8 m − 2×3 m = 74 m²; solapes no se restan dos veces | `engine/tests/test_stage2.py` (10×8 − 2×3 = 74 m²; exclusiones solapadas una sola vez; recorte; distancia a bordes; polígonos inválidos) | Parcial — motor; falta UI |
+| RF-07 | Geometría de techo | 2 | CP-03 | 10×8 m − 2×3 m = 74 m²; solapes no se restan dos veces | `engine/tests/test_stage2.py` (10×8 − 2×3 = 74 m²; exclusiones solapadas una sola vez; recorte; distancia a bordes; polígonos inválidos) | Parcial — motor y UI; falta E2E |
 | RF-08 | Catálogo trazable | 2 | CP-05 | Equipo sin Voc o sin rango MPPT queda fuera de la selección; editar crea revisión | `engine/tests/test_stage2.py` (sin Voc o sin rango MPPT no es seleccionable; editar crea revisión inmutable; unidades y tipos validados; catálogo vacío de origen) | Parcial — motor; catálogo vacío hasta cargar fichas reales `[PENDIENTE]` |
 | RF-09 | Distribución de módulos | 2 | CP-03 | Ningún módulo invade obstáculos ni bordes | — | Pendiente |
-| RF-10 | Potencia FV | 2 | CP-04 | 20 kWh/d, 5 HSP, PR 0,8 → 5 kWp → 9 × 580 W = 5,22 kWp; HSP o PR = 0 se rechazan | `engine/tests/test_stage2.py` (20 kWh/d, 5 HSP, PR 0,8 → 5 kWp, 9 × 580 W = 5,22 kWp; HSP o PR nulos no calculables) | Parcial — motor; falta comprobar espacio (RF-09) y UI |
+| RF-10 | Potencia FV | 2 | CP-04 | 20 kWh/d, 5 HSP, PR 0,8 → 5 kWp → 9 × 580 W = 5,22 kWp; HSP o PR = 0 se rechazan | `engine/tests/test_stage2.py` (20 kWh/d, 5 HSP, PR 0,8 → 5 kWp, 9 × 580 W = 5,22 kWp; HSP o PR nulos no calculables) | Parcial — motor y UI; falta comprobar espacio (RF-09) |
 | RF-11 | Strings | 2 | CP-05 | Voc corregida > límite se rechaza; sin temperatura no se valida | — | Pendiente |
 | RF-12 | Inversor y topología | 2 | CP-05 | Inversor incompatible excluido; sin solución, se explica la causa | — | Pendiente |
 | RF-13 | Conductores | 2 | CP-05 | DC 20 m, 10 A, Cu, 4 mm² → 1,75 V; sin método de instalación no se valida la ampacidad | — | Pendiente |
 | RF-14 | Protecciones | 2 | CP-05 | Fusible con Vdc insuficiente o poder de corte < falla se rechaza | — | Pendiente |
-| RF-15 | Baterías | 2 | CP-06 | 1 kW × 4 h, DoD 0,8, η 0,9 → 5,56 kWh | `engine/tests/test_stage2.py` (1 kW × 4 h, DoD 0,8, η 0,9 → 5,56 kWh; desde cargas críticas; entradas inválidas no calculables) | Parcial — motor; falta compatibilidad con catálogo y UI |
+| RF-15 | Baterías | 2 | CP-06 | 1 kW × 4 h, DoD 0,8, η 0,9 → 5,56 kWh | `engine/tests/test_stage2.py` (1 kW × 4 h, DoD 0,8, η 0,9 → 5,56 kWh; desde cargas críticas; entradas inválidas no calculables) | Parcial — motor y UI; falta compatibilidad con catálogo |
 | RF-16 | Simulación horaria | 3 | CP-07 | TMY incompleto se rechaza; FV nocturna = 0; anual = suma horaria | — | Pendiente |
 | RF-17 | Balance y apagones | 3 | CP-07 | Se conserva la energía por intervalo; límites de SOC; energía no servida | — | Pendiente |
 | RF-18 | Economía | 3 | CP-08 | 100.000 / 20.000 al año → retorno de 5 años; tarifa desconocida bloquea el ahorro | — | Pendiente |

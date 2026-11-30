@@ -134,3 +134,64 @@ describe("Loads form", () => {
     await waitFor(() => expect(bridge.calls.some((c) => (c[1] as { command: string } | undefined)?.command === "load.add")).toBe(false));
   });
 });
+
+import { Catalog } from "./views/Catalog";
+import { SurfaceSketch } from "./views/Surfaces";
+
+const RULES = {
+  version: "0.1.0", status: "draft",
+  categories: {
+    pv_module: [
+      { key: "voc", label: "Voc", kind: "quantity", unit_hint: "V", required: true },
+      { key: "temp_coeff_voc", label: "Coef. Voc", kind: "fixed_unit", unit: "%/°C", required: true },
+    ],
+    inverter: [], battery: [], protection: [],
+  },
+};
+
+function catalogBridge(equipment: unknown[]) {
+  respond((_, args) => Promise.resolve(
+    args?.command === "catalog.rules" ? ok(RULES)
+      : args?.command === "catalog.list" ? ok({ equipment }) : ok({})));
+}
+
+describe("Catalog", () => {
+  it("states that the catalog starts empty instead of showing sample data", async () => {
+    catalogBridge([]);
+    render(<Catalog />);
+    expect(await screen.findByText("No hay equipos que mostrar.")).toBeTruthy();
+  });
+
+  it("marks incomplete equipment as not selectable", async () => {
+    catalogBridge([{ equipment_id: "e1", category: "pv_module", manufacturer: "Fabricante de prueba", model: "M1",
+      revision_count: 1, current: { revision: 1, params: {}, source: "prueba", datasheet_sha256: null, change_reason: null,
+        recorded_at: "2026-11-30T00:00:00Z", complete: false, missing_required: ["voc"] } }]);
+    render(<Catalog />);
+    expect(await screen.findByText(/faltan 1; no seleccionable/)).toBeTruthy();
+  });
+
+  it("rejects a decimal comma in a datasheet value without calling the engine", async () => {
+    catalogBridge([]);
+    render(<Catalog />);
+    fireEvent.click(await screen.findByText("Agregar equipo"));
+    const inputs = document.querySelectorAll("form input");
+    fireEvent.change(inputs[0], { target: { value: "Fabricante de prueba" } });
+    fireEvent.change(inputs[1], { target: { value: "M1" } });
+    fireEvent.change(inputs[2], { target: { value: "52,0" } }); // Voc
+    fireEvent.change(document.querySelector("form label.wide input")!, { target: { value: "ficha" } });
+    fireEvent.submit(document.querySelector("form")!);
+    expect(await screen.findByText(/use punto como separador decimal/)).toBeTruthy();
+    expect(bridge.calls.some((c) => (c[1] as { command: string } | undefined)?.command === "catalog.add")).toBe(false);
+  });
+});
+
+describe("SurfaceSketch", () => {
+  it("draws the outline, each exclusion and a scale bar", () => {
+    render(<SurfaceSketch s={{ surface_id: "s", name: "Techo", outline: [[0, 0], [10, 0], [10, 8], [0, 8]], tilt_deg: 10,
+      azimuth_deg: 180, height_m: null, edge_setback_m: 0, provenance: "measured",
+      exclusions: [{ exclusion_id: "x", kind: "obstacle", polygon: [[1, 1], [3, 1], [3, 4], [1, 4]], height_m: null }] }} />);
+    expect(document.querySelectorAll("polygon")).toHaveLength(2);
+    expect(screen.getByText("10 m")).toBeTruthy();
+    expect(screen.getByRole("img").getAttribute("aria-label")).toContain("10.00 × 8.00 m");
+  });
+});
