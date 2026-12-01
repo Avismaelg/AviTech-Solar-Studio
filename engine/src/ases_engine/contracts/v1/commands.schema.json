@@ -2349,6 +2349,97 @@
           "$ref": "#/$defs/uuid"
         }
       }
+    },
+    "trace.check_runs": {
+      "type": "object",
+      "required": [
+        "project_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "run_ids": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/uuid"
+          }
+        }
+      }
+    },
+    "project.approve": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "reviewer_name",
+        "reviewer_role",
+        "scope",
+        "run_ids"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "reviewer_name": {
+          "$ref": "#/$defs/short_text"
+        },
+        "reviewer_role": {
+          "$ref": "#/$defs/short_text"
+        },
+        "scope": {
+          "$ref": "#/$defs/long_text"
+        },
+        "statement": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "run_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/uuid"
+          }
+        }
+      }
+    },
+    "project.approvals": {
+      "type": "object",
+      "required": [
+        "project_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
+    },
+    "project.new_revision": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "reason": {
+          "$ref": "#/$defs/long_text"
+        }
+      }
     }
   }
 }

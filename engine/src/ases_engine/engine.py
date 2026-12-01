@@ -10,7 +10,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from . import (alternatives, calc_runs, catalog, checks, contract, diagnosis, economics, electrical, evidence, geometry, invoices,
-               layout, loads, measurements, profiles, projects, sizing, survey)
+               layout, loads, measurements, profiles, projects, sizing, survey, trace)
 from .context import Context
 from .db import connect, migrate, transaction
 from .errors import EngineError
@@ -80,6 +80,10 @@ HANDLERS: dict[str, Handler] = {
     "alternative.list": alternatives.list_,
     "alternative.set_recommended": alternatives.set_recommended,
     "calc.alternatives": alternatives.calc_compare,
+    "trace.check_runs": trace.check_runs,
+    "project.approve": trace.approve,
+    "project.approvals": trace.list_approvals,
+    "project.new_revision": trace.new_revision,
 }
 
 DB_FILENAME = "ases.sqlite"
@@ -108,6 +112,7 @@ class Engine:
         try:
             contract.validate_request(request)
             handler = HANDLERS[request["command"]]
+            ctx.command, ctx.params = request["command"], request["params"]
             with transaction(self.conn):
                 data = handler(ctx, request["params"])
             response = contract.ok(request_id, data, ctx.warnings)

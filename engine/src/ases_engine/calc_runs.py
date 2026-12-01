@@ -20,6 +20,12 @@ def input_hash(method: dict, inputs: list[dict]) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def rules_versions() -> dict:
+    """Versions of the rule files a result may depend on (RF-21)."""
+    from . import catalog, survey  # local import: those modules import this one
+    return {"equipment_params": catalog.param_rules()["version"], "survey_catalog": survey.catalog_version()}
+
+
 def finish(
     ctx: Context,
     project_id: str,
@@ -64,11 +70,15 @@ def finish(
     if findings is not None:
         result["findings"] = [{"finding_id": str(uuid.uuid4()), **f} for f in findings]
     validate_calc_result(result)
+    revision = ctx.conn.execute("SELECT revision FROM projects WHERE id = ?", (project_id,)).fetchone()[0]
     ctx.conn.execute(
         "INSERT INTO calc_runs (id, project_id, method_id, method_version, engine_version, input_hash, status,"
-        " result_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        " result_json, created_at, command, request_json, project_revision, rules_json)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (result["run_id"], project_id, method["id"], method["version"], __version__, result["input_hash"],
-         status, json.dumps(result, ensure_ascii=False, sort_keys=True), result["created_at"]),
+         status, json.dumps(result, ensure_ascii=False, sort_keys=True), result["created_at"], ctx.command,
+         json.dumps(ctx.params, ensure_ascii=False, sort_keys=True) if ctx.params is not None else None,
+         revision, json.dumps(rules_versions(), sort_keys=True)),
     )
     if findings is not None:
         ctx.conn.execute(

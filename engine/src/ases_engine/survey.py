@@ -29,6 +29,10 @@ def catalog() -> dict:
     return doc
 
 
+def catalog_version() -> str:
+    return catalog()["version"]
+
+
 def fields_by_key() -> dict[str, dict]:
     return {f["key"]: f for f in catalog()["fields"]}
 

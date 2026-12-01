@@ -12,6 +12,8 @@ class Context:
     conn: sqlite3.Connection
     workspace: Path
     warnings: list[dict] = field(default_factory=list)
+    command: str | None = None          # the request that is running (RF-21 traceability)
+    params: dict | None = None
 
     def warn(self, code: str, message: str, **details: object) -> None:
         item: dict = {"code": code, "message": message}
