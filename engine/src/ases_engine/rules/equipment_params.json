@@ -1,6 +1,6 @@
 {
   "catalog_id": "equipment_params",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "draft",
   "review": "[PENDIENTE] Revisión por técnico y revisor competente antes de liberar (ERS Apéndice C).",
   "source": "ERS ASES Rev. 0.1, RF-08: Voc/Vmp/Isc/Imp, coeficientes, dimensiones, rangos MPPT, límites absolutos, corrientes por entrada, potencia, BMS y compatibilidad. «Equipo sin Voc o sin rango MPPT requerido no participa en selección validada».",
@@ -228,6 +228,30 @@
         "key": "anti_islanding",
         "label": "Protección anti-isla certificada",
         "kind": "boolean",
+        "required": false
+      },
+      {
+        "key": "max_efficiency",
+        "label": "Eficiencia máxima",
+        "kind": "fixed_unit",
+        "unit": "%",
+        "required": false
+      },
+      {
+        "key": "weighted_efficiency",
+        "label": "Eficiencia ponderada (CEC o europea)",
+        "kind": "fixed_unit",
+        "unit": "%",
+        "required": false
+      },
+      {
+        "key": "weighted_efficiency_basis",
+        "label": "Base de la eficiencia ponderada",
+        "kind": "enum",
+        "options": [
+          "cec",
+          "euro"
+        ],
         "required": false
       }
     ],

@@ -3,20 +3,23 @@ import { formatValue, label } from "../labels";
 import { Warnings } from "./Messages";
 
 const HOURLY = /^hourly_energy_h(\d{2})$/;
+const MONTHLY = /^ac_energy_month_(\d{2})$/;
+const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
-function HourlyBars({ result }: { result: CalcResult }) {
-  const hourly = result.outputs.filter((o) => HOURLY.test(o.name));
-  if (hourly.length !== 24) return null;
-  const values = hourly.map((o) => Number(o.value));
+function Bars({ result, pattern, count, caption, tick }:
+  { result: CalcResult; pattern: RegExp; count: number; caption: string; tick: (i: number) => string }) {
+  const series = result.outputs.filter((o) => pattern.test(o.name));
+  if (series.length !== count) return null;
+  const values = series.map((o) => Number(o.value));
   const max = Math.max(...values, 0);
   return (
     <figure className="hourly">
-      <figcaption>Energía por hora (kWh) — día tipo estimado</figcaption>
-      <div className="hourly-bars">
-        {values.map((v, h) => (
-          <div key={h} className="hourly-col" title={`${String(h).padStart(2, "0")}:00 — ${formatValue(v, "kWh")}`}>
+      <figcaption>{caption}</figcaption>
+      <div className="hourly-bars" style={{ gridTemplateColumns: `repeat(${count}, 1fr)` }}>
+        {values.map((v, i) => (
+          <div key={i} className="hourly-col" title={`${tick(i)} — ${formatValue(v, "kWh")}`}>
             <div className="hourly-bar" style={{ height: max > 0 ? `${(v / max) * 100}%` : "0" }} />
-            <span>{h}</span>
+            <span>{tick(i)}</span>
           </div>
         ))}
       </div>
@@ -26,7 +29,7 @@ function HourlyBars({ result }: { result: CalcResult }) {
 
 /** Renders the ERS Appendix A result contract. "No calculable" never shows numbers. */
 export function CalcResultView({ result }: { result: CalcResult }) {
-  const outputs = result.outputs.filter((o) => !HOURLY.test(o.name));
+  const outputs = result.outputs.filter((o) => !HOURLY.test(o.name) && !MONTHLY.test(o.name));
   return (
     <section className={`calc calc-${result.status}`}>
       <header>
@@ -57,7 +60,10 @@ export function CalcResultView({ result }: { result: CalcResult }) {
           </tbody>
         </table>
       )}
-      <HourlyBars result={result} />
+      <Bars result={result} pattern={HOURLY} count={24} caption="Energía por hora (kWh) — día tipo estimado"
+            tick={(h) => String(h)} />
+      <Bars result={result} pattern={MONTHLY} count={12} caption="Energía AC por mes (kWh) — simulación"
+            tick={(m) => MONTHS[m]} />
       <Warnings items={result.assumptions} title="Supuestos" />
       <Warnings items={result.warnings} title="Advertencias" />
       <details>

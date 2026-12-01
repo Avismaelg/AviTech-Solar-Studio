@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 import logging
 import sqlite3
@@ -17,6 +18,13 @@ from .errors import EngineError
 log = logging.getLogger("ases_engine")
 
 Handler = Callable[[Context, dict], object]
+
+def _lazy(module: str, function: str) -> Handler:
+    """Import heavy modules (pandas, pvlib) on first use so that the engine starts fast."""
+    def handler(ctx: Context, params: dict) -> object:
+        return getattr(importlib.import_module(f"{__package__}.{module}"), function)(ctx, params)
+    return handler
+
 
 HANDLERS: dict[str, Handler] = {
     "project.create": projects.create,
@@ -61,6 +69,9 @@ HANDLERS: dict[str, Handler] = {
     "calc.string_check": electrical.calc_string_check,
     "calc.inverter_check": checks.calc_inverter_check,
     "calc.protection_check": checks.calc_protection_check,
+    "weather.import": _lazy("weather", "import_weather"),
+    "weather.list": _lazy("weather", "list_"),
+    "calc.pv_simulation": _lazy("simulation", "calc_pv_simulation"),
 }
 
 DB_FILENAME = "ases.sqlite"

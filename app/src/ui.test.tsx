@@ -23,6 +23,7 @@ import { CalcResultView } from "./components/CalcResultView";
 import { numberOrNull } from "./components/form";
 import { ProjectList } from "./views/ProjectList";
 import { Loads } from "./views/Loads";
+import { Simulation } from "./views/Simulation";
 
 const ok = (data: unknown, warnings: unknown[] = []) => ({
   contract_version: "1.0", request_id: "ui-1", engine_version: "0.1.0", status: "ok", data, warnings,
@@ -254,5 +255,46 @@ describe("Inverter check", () => {
     expect(await screen.findByText("Requiere revisión")).toBeTruthy();
     expect(screen.getByText("Cumple")).toBeTruthy();
     expect(screen.getByText("Requiere revisión técnica")).toBeTruthy();
+  });
+});
+
+describe("Simulation", () => {
+  const pid = "00000000-0000-4000-8000-000000000000";
+
+  it("draws 12 monthly bars and keeps them out of the outputs table", () => {
+    const outputs = [{ name: "annual_ac_energy", value: 9000, unit: "kWh" },
+      ...Array.from({ length: 12 }, (_, m) => ({ name: `ac_energy_month_${String(m + 1).padStart(2, "0")}`, value: 700 + m, unit: "kWh" }))];
+    render(<CalcResultView result={{ ...baseResult, status: "preliminary", outputs }} />);
+    expect(document.querySelectorAll(".hourly-bar")).toHaveLength(12);
+    expect(document.querySelectorAll("table.outputs tr")).toHaveLength(1);
+    expect(screen.getByText("Energía AC anual")).toBeTruthy();
+  });
+
+  it("asks for weather data first and does not import without a declared source", async () => {
+    respond((_, args) => Promise.resolve(
+      args?.command === "weather.list" ? ok({ datasets: [] }) : args?.command === "catalog.list" ? ok({ equipment: [] }) : ok({})));
+    render(<Simulation projectId={pid} readOnly={false} />);
+    expect(await screen.findByText("Sin datos meteorológicos importados.")).toBeTruthy();
+    expect(screen.getByText("Importe primero un archivo meteorológico")).toBeTruthy();
+    fireEvent.click(screen.getByText("Elegir archivo e importar"));
+    expect(await screen.findByText(/Indique la fuente de los datos meteorológicos/)).toBeTruthy();
+    expect(bridge.calls.some(([, a]) => (a as { command: string }).command === "weather.import")).toBe(false);
+  });
+
+  it("does not simulate without a declared albedo (no default is invented)", async () => {
+    const datasets = [{ weather_id: "w", name: "TMY prueba", file_format: "epw", kind: "typical_year", source_description: "Prueba",
+      latitude_deg: 18.47, longitude_deg: -69.9, elevation_m: 14, utc_offset_hours: -4, timezone: null, interval_count: 8760,
+      first_interval_start_utc: "a", last_interval_end_utc: "b", ghi_insolation_kwh_m2: 2000, temp_air_mean_c: 27,
+      source_filename: "p.epw", source_sha256: "f".repeat(64), provenance: "documentary" }];
+    respond((_, args) => Promise.resolve(
+      args?.command === "weather.list" ? ok({ datasets }) : args?.command === "catalog.list" ? ok({ equipment: [] }) : ok({})));
+    render(<Simulation projectId={pid} readOnly={false} />);
+    await screen.findByText("TMY prueba");
+    const form = document.querySelector("form")!;
+    fireEvent.change(screen.getByLabelText("Número de módulos"), { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText("Inclinación (°)"), { target: { value: "15" } });
+    fireEvent.submit(form);
+    expect(await screen.findByText(/Falta «Albedo»/)).toBeTruthy();
+    expect(bridge.calls.some(([, a]) => (a as { command: string }).command === "calc.pv_simulation")).toBe(false);
   });
 });

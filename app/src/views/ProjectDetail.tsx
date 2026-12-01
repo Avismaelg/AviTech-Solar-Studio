@@ -8,6 +8,7 @@ import { EvidenceView } from "./EvidenceView";
 import { Invoices } from "./Invoices";
 import { Loads } from "./Loads";
 import { ProjectData } from "./ProjectData";
+import { Simulation } from "./Simulation";
 import { Sizing } from "./Sizing";
 import { Surfaces } from "./Surfaces";
 import { Survey } from "./Survey";
@@ -21,6 +22,7 @@ const TABS = [
   ["surfaces", "Superficies"],
   ["sizing", "Dimensionamiento"],
   ["electrical", "Eléctrico"],
+  ["simulation", "Simulación"],
   ["diagnosis", "Diagnóstico"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
@@ -94,6 +96,7 @@ export function ProjectDetail({ projectId, onBack, onOpen }:
       {tab === "surfaces" && <Surfaces projectId={projectId} readOnly={readOnly} />}
       {tab === "sizing" && <Sizing projectId={projectId} />}
       {tab === "electrical" && <Electrical projectId={projectId} />}
+      {tab === "simulation" && <Simulation projectId={projectId} readOnly={readOnly} />}
     </div>
   );
 }

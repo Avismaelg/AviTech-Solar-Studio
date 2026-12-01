@@ -68,11 +68,45 @@ def smoke_test(exe: Path) -> dict:
                                                      "quantity": "power", "unit": "kW",
                                                      "timestamp_convention": "interval_start",
                                                      "provenance": "measured"}},
+        # Lazily imported modules (pandas, pvlib) must also be in the build: run a whole simulation. TEST DATA only.
+        {"command": "catalog.add", "save": "module", "params": {
+            "category": "pv_module", "manufacturer": "Prueba", "model": "M", "source": "Datos de prueba", "params": {
+                "pmax": {"value": 500, "unit": "W"}, "voc": {"value": 50, "unit": "V"}, "vmp": {"value": 42, "unit": "V"},
+                "isc": {"value": 12, "unit": "A"}, "imp": {"value": 11.9, "unit": "A"},
+                "temp_coeff_voc": {"value": -0.25, "unit": "%/°C"}, "temp_coeff_pmax": {"value": -0.3, "unit": "%/°C"},
+                "length": {"value": 2, "unit": "m"}, "width": {"value": 1, "unit": "m"},
+                "max_system_voltage": {"value": 1500, "unit": "V"}}}},
+        {"command": "catalog.add", "save": "inverter", "params": {
+            "category": "inverter", "manufacturer": "Prueba", "model": "I", "source": "Datos de prueba", "params": {
+                "type": {"value": "grid_tie"}, "phases": {"value": "single_phase"},
+                "ac_nominal_power": {"value": 3, "unit": "kW"}, "ac_voltage": {"value": 240, "unit": "V"},
+                "frequency": {"value": 60, "unit": "Hz"}, "max_dc_voltage": {"value": 600, "unit": "V"},
+                "mppt_min_voltage": {"value": 100, "unit": "V"}, "mppt_max_voltage": {"value": 500, "unit": "V"},
+                "start_voltage": {"value": 120, "unit": "V"}, "mppt_count": {"value": 1},
+                "max_input_current_per_mppt": {"value": 15, "unit": "A"},
+                "max_short_circuit_current_per_mppt": {"value": 20, "unit": "A"},
+                "weighted_efficiency": {"value": 96, "unit": "%"}}}},
+        {"command": "weather.import", "save": "weather", "params": {
+            "file_format": "csv", "kind": "historical", "source_description": "Datos sintéticos de prueba",
+            "provenance": "documentary", "latitude_deg": 18.47, "longitude_deg": -69.9, "elevation_m": 14,
+            "timezone": "America/Santo_Domingo", "timestamp_convention": "interval_start"}},
+        {"command": "calc.pv_simulation", "params": {
+            "weather_id": "$weather", "module_id": "$module", "inverter_id": "$inverter", "modules_count": 6,
+            "tilt_deg": 15, "azimuth_deg": 180, "orientation_provenance": "estimated", "albedo": 0.2,
+            "albedo_source": "Prueba", "mounting": "open_rack_glass_glass", "system_losses_percent": 10,
+            "losses_source": "Prueba"}},
     ]
+    saved: dict[str, str] = {}
     with tempfile.TemporaryDirectory() as tmp:
         csv_path = Path(tmp) / "perfil.csv"
         csv_path.write_text("timestamp,value\n2026-11-01T00:00,1.5\n2026-11-01T01:00,2.0\n", encoding="utf-8")
-        requests[-1]["params"]["source_path"] = str(csv_path)
+        requests[4]["params"]["source_path"] = str(csv_path)
+        weather_path = Path(tmp) / "clima.csv"
+        ghi = [0] * 6 + [50, 200, 400, 600, 750, 850, 880, 850, 750, 600, 400, 200, 50] + [0] * 5
+        weather_path.write_text("timestamp,ghi,dni,dhi,temp_air,wind_speed\n" + "".join(
+            f"2026-03-{1 + h // 24:02d}T{h % 24:02d}:00,{ghi[h % 24]},{ghi[h % 24] * 0.8:.0f},{ghi[h % 24] * 0.2:.0f},27,2\n"
+            for h in range(48)), encoding="utf-8")
+        requests[7]["params"]["source_path"] = str(weather_path)
         start = time.perf_counter()
         proc = subprocess.Popen([str(exe), "--workspace", str(Path(tmp) / "ws")],
                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -80,8 +114,9 @@ def smoke_test(exe: Path) -> dict:
         responses = []
         project_id = None
         for i, req in enumerate(requests, start=1):
-            params = dict(req["params"])
-            if project_id and req["command"] != "survey.catalog":
+            params = {k: saved[v[1:]] if isinstance(v, str) and v.startswith("$") else v
+                      for k, v in req["params"].items()}
+            if project_id and req["command"] not in ("survey.catalog", "catalog.add"):
                 params["project_id"] = project_id
             line = json.dumps({"contract_version": "1.0", "request_id": str(i), "command": req["command"],
                                "params": params})
@@ -92,13 +127,21 @@ def smoke_test(exe: Path) -> dict:
                 first_response_s = time.perf_counter() - start
                 project_id = response["data"]["project_id"]
             if response["status"] != "ok":
+                proc.kill()
+                proc.wait(timeout=30)
                 raise SystemExit(f"{req['command']} failed: {response}")
+            if "save" in req:
+                saved[req["save"]] = response["data"].get("equipment_id") or response["data"]["weather_id"]
             responses.append(response)
         proc.stdin.close()
         proc.wait(timeout=30)
         # The profile import resolved an IANA zone, so tzdata is bundled; check the UTC conversion too.
-        if responses[-1]["data"]["first_interval_start_utc"] != "2026-11-01T04:00:00+00:00":
-            raise SystemExit(f"time zone conversion wrong: {responses[-1]['data']}")
+        if responses[4]["data"]["first_interval_start_utc"] != "2026-11-01T04:00:00+00:00":
+            raise SystemExit(f"time zone conversion wrong: {responses[4]['data']}")
+        sim = responses[-1]["data"]
+        energy = {o["name"]: o["value"] for o in sim["outputs"]}.get("period_ac_energy", 0)
+        if sim["status"] != "preliminary" or not energy > 0:
+            raise SystemExit(f"packaged simulation failed: {sim['status']} {sim['errors']}")
     size = sum(f.stat().st_size for f in (DIST / NAME).rglob("*") if f.is_file())
     return {"first_response_s": round(first_response_s, 2), "size_mb": round(size / 1e6, 1),
             "commands_ok": [r["request_id"] for r in responses]}

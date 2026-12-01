@@ -28,7 +28,7 @@ La ERS exige una aplicación de escritorio para Windows 11 x64 que funcione sin 
 ## Consecuencias
 
 - Requiere instalar Rust y Visual Studio Build Tools (ver `docs/sprint-0/AUDITORIA-ENTORNO.md`).
-- Empaquetar el *sidecar* de Python: medido el 2026-11-29 con PyInstaller *onedir*. El motor ocupa 80,7 MB en disco (unos 48 MB son NumPy y bibliotecas de SciPy, arrastradas como dependencias aunque el motor aún no las usa). Instalador NSIS completo: 25,5 MiB comprimido; 81,6 MB instalado. El tamaño crecerá cuando el motor importe pvlib (etapas 2–3).
+- Empaquetar el *sidecar* de Python: medido el 2026-11-29 con PyInstaller *onedir*. El motor ocupa 80,7 MB en disco (unos 48 MB son NumPy y bibliotecas de SciPy, arrastradas como dependencias aunque el motor aún no las usa). Instalador NSIS completo: 25,5 MiB comprimido; 81,6 MB instalado. El tamaño crecerá cuando el motor importe pvlib (etapas 2–3). Medido de nuevo el 2026-11-30, ya con pvlib (Etapa 3): 163,6 MB en disco (SciPy, pandas y h5py los arrastra pvlib). pandas y pvlib se importan solo al usar los comandos meteorológicos y de simulación: el motor empaquetado responde a la primera orden en 1,3–2,0 s en caliente; el primer arranque tras construir tardó 8 s (análisis antivirus de los archivos nuevos). La prueba de humo del paquete ejecuta una simulación completa.
 - El motor se desarrolla y prueba primero de forma independiente (pytest), sin depender del shell.
 
 ## Pendiente
