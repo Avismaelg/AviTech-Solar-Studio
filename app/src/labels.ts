@@ -138,6 +138,17 @@ const LABELS: Record<string, string> = {
   soc_min_reached: "SOC mínimo alcanzado",
   soc_max_reached: "SOC máximo alcanzado",
   battery_equivalent_cycles: "Ciclos equivalentes",
+  base_grid_import: "Importado de la red sin sistema (caso base)",
+  capex_total: "Inversión total",
+  year1_base_cost: "Costo eléctrico año 1 sin sistema",
+  year1_system_cost: "Costo eléctrico año 1 con sistema",
+  year1_export_value: "Valor de la exportación año 1",
+  year1_savings: "Ahorro año 1",
+  lifetime_net_cash_flow: "Flujo neto acumulado del horizonte",
+  npv: "Valor actual neto (VAN)",
+  irr: "Tasa interna de retorno (TIR)",
+  simple_payback: "Retorno simple",
+  discounted_payback: "Retorno descontado",
 };
 
 export const label = (code: string | null | undefined): string => (code == null ? "—" : LABELS[code] ?? code);

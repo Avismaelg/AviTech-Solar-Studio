@@ -153,3 +153,6 @@ tr.row-missing th { border-left: 3px solid var(--err-text); }
 label.req { color: var(--text); }
 
 .checks code { white-space: normal; color: var(--text); }
+
+table.list caption { text-align: left; font-weight: 600; margin: 0.8rem 0 0.3rem; }
+.negative { color: var(--danger, #b42318); }

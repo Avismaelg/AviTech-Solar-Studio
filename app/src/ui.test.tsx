@@ -24,6 +24,7 @@ import { numberOrNull } from "./components/form";
 import { ProjectList } from "./views/ProjectList";
 import { Loads } from "./views/Loads";
 import { parseEvents, parseWindows, Simulation } from "./views/Simulation";
+import { Economics, parseBlocks, parseCapex, parseReplacements } from "./views/Economics";
 
 const ok = (data: unknown, warnings: unknown[] = []) => ({
   contract_version: "1.0", request_id: "ui-1", engine_version: "0.1.0", status: "ok", data, warnings,
@@ -317,5 +318,43 @@ describe("Energy balance", () => {
     expect(await screen.findByText("Simule primero la producción FV")).toBeTruthy();
     expect(screen.getByText("Calcule un perfil estimado o importe uno medido (pestaña Cargas)")).toBeTruthy();
     expect(screen.getByText("Ninguno")).toBeTruthy();   // battery is optional, no made-up default
+  });
+});
+
+describe("Economics", () => {
+  it("parses investment, replacements and tariff blocks, rejecting what it cannot read", () => {
+    expect(parseCapex("Módulos; 1000.5; cotización A\nMano de obra; 200")).toEqual([
+      { description: "Módulos", amount: 1000.5, source: "cotización A" }, { description: "Mano de obra", amount: 200 }]);
+    expect(() => parseCapex("")).toThrow(/al menos una partida/);
+    expect(() => parseCapex("Módulos; 1,5")).toThrow(/punto/);
+    expect(parseReplacements("12; 60000; Inversor")).toEqual([{ year: 12, amount: 60000, description: "Inversor" }]);
+    expect(parseBlocks("200 5\n300 10\nresto 20")).toEqual([
+      { up_to_kwh: 200, price_per_kwh: 5 }, { up_to_kwh: 300, price_per_kwh: 10 }, { up_to_kwh: null, price_per_kwh: 20 }]);
+    expect(() => parseBlocks("200 5\n300 10")).toThrow(/resto/);
+  });
+
+  it("offers no example tariff and warns that savings need the official one", async () => {
+    respond((_, args) => Promise.resolve(args?.command === "calc.list_runs" ? ok({ runs: [] }) : ok({})));
+    render(<Economics projectId="00000000-0000-4000-8000-000000000000" />);
+    expect(await screen.findByText("Calcule primero el balance (pestaña Simulación)")).toBeTruthy();
+    expect(screen.getByText(/Sin tarifa no se calcula el ahorro monetario/)).toBeTruthy();
+  });
+
+  it("shows the cash-flow table of a result", async () => {
+    const result = { ...baseResult, method: { ...baseResult.method, id: "economic_evaluation" }, status: "preliminary",
+      outputs: [{ name: "simple_payback", value: 5, unit: "años" }],
+      details: { currency: "DOP", monthly_year1: [], sensitivity: [{ variable: "capex", change_percent: 20, npv: -1, simple_payback: 6 }],
+        cash_flows: [{ year: 0, savings: 0, cash_flow: -100000, cumulative: -100000, discounted: -100000 },
+                     { year: 1, savings: 20000, cash_flow: 20000, cumulative: -80000, discounted: 18181.82 }] } };
+    respond((_, args) => Promise.resolve(args?.command === "calc.list_runs" ? ok({ runs: [] })
+      : args?.command === "calc.economics" ? ok(result) : ok({})));
+    render(<Economics projectId="00000000-0000-4000-8000-000000000000" />);
+    fireEvent.change(screen.getByLabelText("Horizonte (años)"), { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText("Tasa de descuento (%/año)"), { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText(/Inversión: una partida/), { target: { value: "Sistema; 100000" } });
+    fireEvent.submit(document.querySelector("form")!);
+    expect(await screen.findByText("Flujo de caja (DOP)")).toBeTruthy();
+    expect(screen.getAllByText("Retorno simple")).toHaveLength(2);   // result row and sensitivity header
+    expect(screen.getByText("+20 %")).toBeTruthy();
   });
 });

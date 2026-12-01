@@ -1792,6 +1792,292 @@
           "maximum": 100
         }
       }
+    },
+    "calc.economics": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "currency",
+        "horizon_years",
+        "discount_rate_percent",
+        "capex_items",
+        "savings_basis"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "ISO 4217 code; no conversion is made."
+        },
+        "horizon_years": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 40
+        },
+        "discount_rate_percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "discount_rate_source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        },
+        "capex_items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "required": [
+              "description",
+              "amount"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "$ref": "#/$defs/short_text"
+              },
+              "amount": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000000.0
+              },
+              "category": {
+                "enum": [
+                  "equipment",
+                  "installation",
+                  "engineering",
+                  "permits",
+                  "other"
+                ]
+              },
+              "source": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000
+              }
+            }
+          }
+        },
+        "om_annual": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000.0
+        },
+        "om_escalation_percent": {
+          "type": "number",
+          "minimum": -50,
+          "maximum": 100
+        },
+        "replacements": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": [
+              "year",
+              "amount",
+              "description"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "year": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40
+              },
+              "amount": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000000.0
+              },
+              "description": {
+                "$ref": "#/$defs/short_text"
+              }
+            }
+          }
+        },
+        "savings_basis": {
+          "enum": [
+            "tariff",
+            "declared"
+          ]
+        },
+        "declared_annual_savings": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "declared_savings_source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        },
+        "balance_run_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tariff": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "name",
+                "source",
+                "valid_from",
+                "currency",
+                "block_mode",
+                "energy_blocks"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "$ref": "#/$defs/short_text"
+                },
+                "source": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "valid_from": {
+                  "$ref": "#/$defs/date"
+                },
+                "valid_to": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/date"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "validity_confirmed": {
+                  "type": "boolean"
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "block_mode": {
+                  "enum": [
+                    "incremental",
+                    "whole_consumption"
+                  ]
+                },
+                "energy_blocks": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 20,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "up_to_kwh",
+                      "price_per_kwh"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "up_to_kwh": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "exclusiveMinimum": 0
+                      },
+                      "price_per_kwh": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000000000.0
+                      }
+                    }
+                  }
+                },
+                "fixed_charge_per_month": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000000.0
+                }
+              }
+            }
+          ]
+        },
+        "tariff_escalation_percent": {
+          "type": "number",
+          "minimum": -50,
+          "maximum": 100
+        },
+        "escalation_source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        },
+        "degradation_percent_per_year": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "degradation_source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        },
+        "export_compensation": {
+          "type": "object",
+          "required": [
+            "mode"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "enum": [
+                "none",
+                "price_per_kwh"
+              ]
+            },
+            "price_per_kwh": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 1000
+            }
+          }
+        }
+      }
     }
   }
 }

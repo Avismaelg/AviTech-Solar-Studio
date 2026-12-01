@@ -17,7 +17,7 @@ from .errors import EngineError
 
 BALANCE_METHOD = {
     "id": "hourly_energy_balance",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": (
         "Por hora, despacho de autoconsumo: FV → carga; excedente → batería (límites de potencia y SOC, η_c) → red si "
         "se permite exportar, si no se recorta; déficit → batería (límites de potencia, SOC y capacidad AC libre del "
@@ -244,6 +244,8 @@ def calc_energy_balance(ctx: Context, params: dict) -> dict:
     keys = ("load", "pv", "pv_to_load", "charge", "discharge", "grid_import", "grid_export", "curtailed", "unserved")
     tot = dict.fromkeys(keys, 0.0)
     series = {k: [] for k in ("grid_import_kwh", "grid_export_kwh", "unserved_kwh", "soc_percent")}
+    monthly: dict[str, dict[str, float]] = {}
+    base_import = 0.0
     soc = battery["soc0"] if battery else 0.0
     soc_seen = [soc, soc]
     stored0 = soc * battery["e_nom"] if battery else 0.0
@@ -285,6 +287,17 @@ def calc_energy_balance(ctx: Context, params: dict) -> dict:
         for k in keys:
             tot[k] += f[k]
         unserved_hours += f["unserved"] > ENERGY_TOLERANCE_KWH
+        # Base case (no PV, no battery): the whole load comes from the grid whenever there is service.
+        base = load if grid_up else 0.0
+        base_import += base
+        key = f"{t.month:02d}" if hourly.get("weather_kind") == "typical_year" else f"{t.year:04d}-{t.month:02d}"
+        m = monthly.setdefault(key, dict.fromkeys(("load_kwh", "base_import_kwh", "grid_import_kwh", "grid_export_kwh",
+                                                   "pv_self_consumed_kwh"), 0.0))
+        m["load_kwh"] += load
+        m["base_import_kwh"] += base
+        m["grid_import_kwh"] += f["grid_import"]
+        m["grid_export_kwh"] += f["grid_export"]
+        m["pv_self_consumed_kwh"] += f["pv_to_load"] + f["charge"]
         series["grid_import_kwh"].append(round(f["grid_import"], 6))
         series["grid_export_kwh"].append(round(f["grid_export"], 6))
         series["unserved_kwh"].append(round(f["unserved"], 6))
@@ -296,6 +309,7 @@ def calc_energy_balance(ctx: Context, params: dict) -> dict:
     add("load_energy", tot["load"], "kWh")
     add("pv_energy", tot["pv"], "kWh")
     add("pv_self_consumed", tot["pv"] - tot["grid_export"] - tot["curtailed"], "kWh")
+    add("base_grid_import", base_import, "kWh")
     add("grid_import", tot["grid_import"], "kWh")
     add("grid_export", tot["grid_export"], "kWh")
     add("pv_curtailed", tot["curtailed"], "kWh")
@@ -318,7 +332,9 @@ def calc_energy_balance(ctx: Context, params: dict) -> dict:
     if tot["unserved"] > ENERGY_TOLERANCE_KWH:
         warnings.append({"code": "unserved_energy",
                          "message": f"Quedan {tot['unserved']:.1f} kWh sin servir en {unserved_hours} h."})
-    details = {"hourly": {"interval_start_utc": hourly["interval_start_utc"], "step_minutes": 60,
+    details = {"weather_kind": hourly.get("weather_kind"),
+               "monthly": [{"period": k, **{n: round(v, 6) for n, v in m.items()}} for k, m in sorted(monthly.items())],
+               "hourly": {"interval_start_utc": hourly["interval_start_utc"], "step_minutes": 60,
                           "utc_offset_hours": hourly["utc_offset_hours"], "timezone": hourly.get("timezone"), **series}}
     return calc_runs.finish(ctx, project_id, BALANCE_METHOD, inputs, out, sources=BALANCE_SOURCES,
                             assumptions=assumptions, warnings=warnings, errors=[], constraints=BALANCE_CONSTRAINTS,
