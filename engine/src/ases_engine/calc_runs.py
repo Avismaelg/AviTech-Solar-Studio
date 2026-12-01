@@ -6,7 +6,7 @@ import hashlib
 import json
 import uuid
 
-from . import __version__
+from . import __version__, projects
 from .context import Context
 from .contract import validate_calc_result
 from .db import utcnow
@@ -85,3 +85,21 @@ def finish(
                  result["created_at"]),
             )
     return result
+
+
+def list_runs(ctx: Context, params: dict) -> dict:
+    """Earlier runs of a project, newest first, without the bulky `details` (hourly series)."""
+    projects.fetch(ctx.conn, params["project_id"])
+    sql = "SELECT result_json FROM calc_runs WHERE project_id = ?"
+    args: list = [params["project_id"]]
+    if params.get("method_id"):
+        sql += " AND method_id = ?"
+        args.append(params["method_id"])
+    sql += " ORDER BY rowid DESC LIMIT ?"
+    args.append(params.get("limit", 20))
+    runs = []
+    for (raw,) in ctx.conn.execute(sql, args):
+        r = json.loads(raw)
+        r.pop("details", None)
+        runs.append(r)
+    return {"runs": runs}

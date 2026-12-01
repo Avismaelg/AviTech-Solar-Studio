@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { asEngineError, call, CalcResult, EngineError, pickFile, useQuery } from "../api";
+import { asEngineError, call, CalcResult, EngineError, pickFile, ProfileSummary, useQuery } from "../api";
 import { CalcResultView } from "../components/CalcResultView";
 import { EquipmentSelect } from "../components/EquipmentSelect";
 import { ErrorBox } from "../components/Messages";
@@ -138,7 +138,7 @@ function WeatherDatasets({ projectId, readOnly, datasets, error, reload }:
 
 const MOUNTINGS = ["close_mount_glass_glass", "open_rack_glass_glass", "open_rack_glass_polymer", "insulated_back_glass_polymer"];
 
-function PvSimulation({ projectId, datasets }: { projectId: string; datasets: WeatherDataset[] }) {
+function PvSimulation({ projectId, datasets, onDone }: { projectId: string; datasets: WeatherDataset[]; onDone: () => void }) {
   const [weather, setWeather] = useState("");
   const [module, setModule] = useState("");
   const [inverter, setInverter] = useState("");
@@ -162,6 +162,7 @@ function PvSimulation({ projectId, datasets }: { projectId: string; datasets: We
         mounting: f.mounting,
         system_losses_percent: requiredNumber(f.losses, "Pérdidas del sistema"), losses_source: f.lossesSource.trim(),
       }))).data);
+      onDone();
     } catch (err) {
       setResult(undefined);
       setError(asEngineError(err));
@@ -208,13 +209,124 @@ function PvSimulation({ projectId, datasets }: { projectId: string; datasets: We
   );
 }
 
+const out = (r: CalcResult, name: string) => r.outputs.find((o) => o.name === name)?.value;
+const when = (r: CalcResult) => new Date(r.created_at).toLocaleString("es-DO");
+
+/** "18:00-22:00; 06:00-08:00" → daily windows. Throws instead of guessing. */
+export function parseWindows(text: string): { from: string; to: string }[] {
+  return text.split(";").map((s) => s.trim()).filter(Boolean).map((s) => {
+    const m = /^(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})$/.exec(s);
+    if (!m) throw new EngineError("invalid_schedule", `Ventana de apagón no válida: «${s}» (use HH:MM-HH:MM).`, {}, []);
+    return { from: m[1], to: m[2] };
+  });
+}
+
+/** One event per line: "2023-06-01T08:00 2023-06-01T12:00" (local time). */
+export function parseEvents(text: string): { start: string; end: string }[] {
+  return text.split("\n").map((s) => s.trim()).filter(Boolean).map((s) => {
+    const parts = s.split(/\s+/);
+    if (parts.length !== 2) {
+      throw new EngineError("invalid_schedule", `Apagón no válido: «${s}» (inicio y fin separados por un espacio).`, {}, []);
+    }
+    return { start: parts[0], end: parts[1] };
+  });
+}
+
+function EnergyBalance({ projectId, refresh }: { projectId: string; refresh: number }) {
+  const pvRuns = useQuery<{ runs: CalcResult[] }>("calc.list_runs", { project_id: projectId, method_id: "pv_hourly_simulation" }, [projectId, refresh]);
+  const loadRuns = useQuery<{ runs: CalcResult[] }>("calc.list_runs", { project_id: projectId, method_id: "estimated_daily_load_profile" }, [projectId]);
+  const profiles = useQuery<{ profiles: ProfileSummary[] }>("profile.list", { project_id: projectId }, [projectId]);
+  const [pvRun, setPvRun] = useState("");
+  const [load, setLoad] = useState("");
+  const [battery, setBattery] = useState("");
+  const [f, setF] = useState({ count: "1", soc0: "", socMax: "", windows: "", events: "", source: "" });
+  const [exportAllowed, setExportAllowed] = useState(false);
+  const [result, setResult] = useState<CalcResult>();
+  const [error, setError] = useState<EngineError>();
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+  const usablePv = (pvRuns.result?.data.runs ?? []).filter((r) => r.status !== "not_computable");
+  const usableLoad = (loadRuns.result?.data.runs ?? []).filter((r) => r.status !== "not_computable");
+  const measured = profiles.result?.data.profiles ?? [];
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError(undefined);
+    try {
+      const [kind, id] = load.split(":");
+      setResult((await call<CalcResult>("calc.energy_balance", compact({
+        project_id: projectId, pv_run_id: pvRun,
+        load_run_id: kind === "run" ? id : null, load_profile_id: kind === "profile" ? id : null,
+        battery_id: battery || null, battery_count: battery ? requiredNumber(f.count, "Número de baterías") : null,
+        initial_soc_percent: battery ? numberOrNull(f.soc0, "SOC inicial") : null,
+        max_soc_percent: battery ? numberOrNull(f.socMax, "SOC máximo") : null,
+        dispatch_strategy: "self_consumption", export_allowed: exportAllowed,
+        daily_outage_windows: parseWindows(f.windows), outage_events: parseEvents(f.events),
+        outage_source: textOrNull(f.source),
+      }))).data);
+    } catch (err) {
+      setResult(undefined);
+      setError(asEngineError(err));
+    }
+  }
+
+  return (
+    <form className="card form-grid" onSubmit={submit}>
+      <h3>Balance energético y apagones (RF-17)</h3>
+      <label>Simulación FV
+        <select required value={pvRun} onChange={(e) => setPvRun(e.target.value)}>
+          <option value="">{usablePv.length === 0 ? "Simule primero la producción FV" : "Seleccione…"}</option>
+          {usablePv.map((r) => (
+            <option key={r.run_id} value={r.run_id}>
+              {when(r)} · {formatValue(out(r, "dc_nameplate_power"), "kWp")} · {formatValue(out(r, "annual_ac_energy") ?? out(r, "period_ac_energy"), "kWh")}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>Perfil de consumo
+        <select required value={load} onChange={(e) => setLoad(e.target.value)}>
+          <option value="">{usableLoad.length + measured.length === 0
+            ? "Calcule un perfil estimado o importe uno medido (pestaña Cargas)" : "Seleccione…"}</option>
+          {usableLoad.map((r) => (
+            <option key={r.run_id} value={`run:${r.run_id}`}>Estimado · {when(r)} · {formatValue(out(r, "daily_energy"), "kWh/d")}</option>
+          ))}
+          {measured.map((p) => <option key={p.profile_id} value={`profile:${p.profile_id}`}>Medido · {p.name}</option>)}
+        </select>
+      </label>
+      <EquipmentSelect category="battery" label="Batería (opcional)" value={battery} onChange={setBattery} optional />
+      {battery && (
+        <>
+          <label>Número de baterías<input inputMode="numeric" value={f.count} onChange={set("count")} /></label>
+          <label>SOC inicial (%)<input inputMode="decimal" placeholder="mínimo de la ficha" value={f.soc0} onChange={set("soc0")} /></label>
+          <label>SOC máximo (%)<input inputMode="decimal" placeholder="100" value={f.socMax} onChange={set("socMax")} /></label>
+        </>
+      )}
+      <label className="inline"><input type="checkbox" checked={exportAllowed} onChange={(e) => setExportAllowed(e.target.checked)} /> Se permite exportar a la red</label>
+      <label className="wide">Apagones diarios (hora local)<input value={f.windows} placeholder="18:00-22:00; 06:00-08:00" onChange={set("windows")} /></label>
+      <label className="wide">Apagones concretos (uno por línea: inicio fin)
+        <textarea rows={2} value={f.events} placeholder="2023-06-01T08:00 2023-06-01T12:00" onChange={set("events")} />
+      </label>
+      <label className="wide">Fuente de los apagones<input value={f.source} placeholder="programa de la distribuidora, registro del cliente…" onChange={set("source")} /></label>
+      <p className="muted">
+        Despacho de autoconsumo: FV a la carga, excedente a la batería y luego a la red (o se recorta); la batería no se carga
+        desde la red. Sin batería, un sistema conectado a red no alimenta cargas durante un apagón. En un año típico, las
+        fechas de los apagones concretos usan el año nominal de la simulación.
+      </p>
+      <ErrorBox error={error ?? pvRuns.error ?? loadRuns.error ?? profiles.error} />
+      <div className="actions"><button type="submit">Calcular balance</button></div>
+      {result && <CalcResultView result={result} />}
+    </form>
+  );
+}
+
 export function Simulation({ projectId, readOnly }: { projectId: string; readOnly: boolean }) {
   const { result, error, reload } = useQuery<{ datasets: WeatherDataset[] }>("weather.list", { project_id: projectId }, [projectId]);
+  const [refresh, setRefresh] = useState(0);
   const datasets = result?.data.datasets;
   return (
     <div>
       <WeatherDatasets projectId={projectId} readOnly={readOnly} datasets={datasets} error={error} reload={reload} />
-      <PvSimulation projectId={projectId} datasets={datasets ?? []} />
+      <PvSimulation projectId={projectId} datasets={datasets ?? []} onDone={() => setRefresh((n) => n + 1)} />
+      <EnergyBalance projectId={projectId} refresh={refresh} />
     </div>
   );
 }

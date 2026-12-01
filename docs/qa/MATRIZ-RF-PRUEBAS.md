@@ -1,6 +1,6 @@
 # Matriz de trazabilidad RF → pruebas
 
-Fuente: ERS Apéndice B y criterios de aceptación de §3.2. Columna «Prueba automatizada»: ruta del test cuando exista; `—` si todavía no existe. Estado a 2026-11-30: motor con 261 pruebas en verde (`engine/tests/`), shell con 24 pruebas de UI (`app/src/ui.test.tsx`, Vitest) y 5 del puente Rust (`app/src-tauri/src/engine.rs`); CI verde en Windows y Linux (motor) y Windows (shell). RF-01 a RF-15 implementados en motor e interfaz (Etapas 1 y 2) y RF-16 (Etapa 3); faltan pruebas E2E de la interfaz con la app real.
+Fuente: ERS Apéndice B y criterios de aceptación de §3.2. Columna «Prueba automatizada»: ruta del test cuando exista; `—` si todavía no existe. Estado a 2026-11-30: motor con 281 pruebas en verde (`engine/tests/`), shell con 26 pruebas de UI (`app/src/ui.test.tsx`, Vitest) y 5 del puente Rust (`app/src-tauri/src/engine.rs`); CI verde en Windows y Linux (motor) y Windows (shell). RF-01 a RF-15 implementados en motor e interfaz (Etapas 1 y 2) y RF-16 y RF-17 (Etapa 3); faltan pruebas E2E de la interfaz con la app real.
 
 | RF | Nombre | Etapa | Caso | Criterio verificable (de la ERS) | Prueba automatizada | Estado |
 |---|---|---|---|---|---|---|
@@ -20,7 +20,7 @@ Fuente: ERS Apéndice B y criterios de aceptación de §3.2. Columna «Prueba au
 | RF-14 | Protecciones | 2 | CP-05 | Fusible con Vdc insuficiente o poder de corte < falla se rechaza | `engine/tests/test_stage2c.py` (tensión DC insuficiente o capacidad de interrupción menor que la falla se rechaza; dispositivo AC en DC; sin corriente de falla o su fuente no se valida) | Parcial — motor y UI; SPD, corriente inversa, puesta a tierra y factores normativos `[PENDIENTE]` |
 | RF-15 | Baterías | 2 | CP-06 | 1 kW × 4 h, DoD 0,8, η 0,9 → 5,56 kWh | `engine/tests/test_stage2.py` (1 kW × 4 h, DoD 0,8, η 0,9 → 5,56 kWh; desde cargas críticas; entradas inválidas no calculables) | Parcial — motor y UI; falta compatibilidad con catálogo |
 | RF-16 | Simulación horaria | 3 | CP-07 | TMY incompleto se rechaza; FV nocturna = 0; anual = suma horaria | `engine/tests/test_stage3.py` (EPW y CSV; año típico con 8759 h o sin la primera hora rechazado; marcadores de dato faltante del EPW rechazados, no rellenados; huecos y duplicados rechazados; serie histórica conserva el 29 de febrero; FV nocturna = 0; energía anual = suma de las 8760 h y = suma mensual; misma energía anual que `pvlib.modelchain.ModelChain` con entradas equivalentes, tolerancia 0,5 %; recorte AC; inversor sin eficiencia no simulable) | Parcial — motor y UI; sin sombreado; datos meteorológicos reales los aporta el usuario; comparación con SAM `[PENDIENTE]` |
-| RF-17 | Balance y apagones | 3 | CP-07 | Se conserva la energía por intervalo; límites de SOC; energía no servida | — | Pendiente |
+| RF-17 | Balance y apagones | 3 | CP-07 | Se conserva la energía por intervalo; límites de SOC; energía no servida | `engine/tests/test_stage3b.py` (conservación comprobada en cada hora dentro del motor y en los totales; SOC entre el mínimo de la ficha y el máximo declarado en las 8760 h; on-grid sin batería con apagón de 10:00 a 12:00 → 730 h y 730 kWh no servidos y FV perdida; la batería reduce la energía no servida; sin exportación el excedente se recorta; aislado exige batería y no usa la red; apagones diarios y concretos, mal formados o sin fuente rechazados; ficha de batería sin eficiencia bloquea; perfil medido incompleto bloquea) | Parcial — motor y UI; una sola estrategia de despacho (autoconsumo); respaldo de toda la carga, no solo la crítica |
 | RF-18 | Economía | 3 | CP-08 | 100.000 / 20.000 al año → retorno de 5 años; tarifa desconocida bloquea el ahorro | — | Pendiente |
 | RF-19 | Alternativas y BOM | 3 | CP-08 | Cambiar el número de módulos actualiza BOM, potencia y costo | — | Pendiente |
 | RF-20 | Informe PDF | 4 | CP-09 | Sello PRELIMINAR si hay bloqueos; no aprueba sin revisión humana | — | Pendiente |
@@ -36,6 +36,7 @@ Fuente: ERS Apéndice B y criterios de aceptación de §3.2. Columna «Prueba au
 - RF-10: 20 / (5 × 0,8) = 5 kWp; 5000 / 580 = 8,62 → **9 módulos** = 5,22 kWp. Coincide.
 - RF-07: 80 − 6 = **74 m²**. Coincide.
 - RF-16: no hay caso numérico en la ERS. Se verifica contra una implementación independiente (`ModelChain` de pvlib 0.16.1) con un año sintético de cielo despejado (Ineichen) en 18,47° N, 69,90° O: 5,8 kWp, 15°, azimut 180°, 10 % de pérdidas → 10 957 kWh/año (1889 kWh/kWp, PR 0,77). Son DATOS DE PRUEBA: un cielo siempre despejado sobreestima la producción real.
+- RF-17: carga constante de 1 kW, híbrido con batería de 10 kWh (DoD 90 %, η ida y vuelta 95 %) y apagón diario de 18:00 a 22:00: 0 kWh no servidos (4 kWh por noche < 9 kWh útiles); pérdidas de batería 168 kWh = 5,0 % de los 3370 kWh cargados. Coincide con lo esperado.
 
 ## Requisitos transversales cubiertos por pruebas del motor
 

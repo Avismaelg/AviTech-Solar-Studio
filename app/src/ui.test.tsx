@@ -23,7 +23,7 @@ import { CalcResultView } from "./components/CalcResultView";
 import { numberOrNull } from "./components/form";
 import { ProjectList } from "./views/ProjectList";
 import { Loads } from "./views/Loads";
-import { Simulation } from "./views/Simulation";
+import { parseEvents, parseWindows, Simulation } from "./views/Simulation";
 
 const ok = (data: unknown, warnings: unknown[] = []) => ({
   contract_version: "1.0", request_id: "ui-1", engine_version: "0.1.0", status: "ok", data, warnings,
@@ -296,5 +296,26 @@ describe("Simulation", () => {
     fireEvent.submit(form);
     expect(await screen.findByText(/Falta «Albedo»/)).toBeTruthy();
     expect(bridge.calls.some(([, a]) => (a as { command: string }).command === "calc.pv_simulation")).toBe(false);
+  });
+});
+
+describe("Energy balance", () => {
+  it("parses outage windows and events, and rejects ambiguous text instead of guessing", () => {
+    expect(parseWindows("18:00-22:00; 06:00 - 08:00")).toEqual([{ from: "18:00", to: "22:00" }, { from: "06:00", to: "08:00" }]);
+    expect(parseWindows("  ")).toEqual([]);
+    expect(() => parseWindows("de 6 a 8")).toThrow(/no válida/);
+    expect(parseEvents("2023-06-01T08:00 2023-06-01T12:00\n")).toEqual([{ start: "2023-06-01T08:00", end: "2023-06-01T12:00" }]);
+    expect(() => parseEvents("2023-06-01T08:00")).toThrow(/no válido/);
+  });
+
+  it("asks for a PV simulation and a load profile before balancing", async () => {
+    respond((_, args) => Promise.resolve(
+      args?.command === "weather.list" ? ok({ datasets: [] }) : args?.command === "calc.list_runs" ? ok({ runs: [] })
+        : args?.command === "profile.list" ? ok({ profiles: [] })
+        : ok({ equipment: [{ equipment_id: "b", manufacturer: "Fabricante de prueba", model: "B", current: { revision: 1 } }] })));
+    render(<Simulation projectId="00000000-0000-4000-8000-000000000000" readOnly={false} />);
+    expect(await screen.findByText("Simule primero la producción FV")).toBeTruthy();
+    expect(screen.getByText("Calcule un perfil estimado o importe uno medido (pestaña Cargas)")).toBeTruthy();
+    expect(screen.getByText("Ninguno")).toBeTruthy();   // battery is optional, no made-up default
   });
 });

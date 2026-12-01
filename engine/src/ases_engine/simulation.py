@@ -11,7 +11,7 @@ from .context import Context
 
 SIM_METHOD = {
     "id": "pv_hourly_simulation",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": (
         "Por hora: posición solar (SPA) en el punto medio del intervalo; irradiancia en el plano (Perez 1990, "
         "albedo declarado); temperatura de célula SAPM según montaje; P_dc = P_dc0 · (G_poa/1000) · "
@@ -189,7 +189,8 @@ def calc_pv_simulation(ctx: Context, params: dict) -> dict:
                          "message": f"El inversor limita la potencia AC durante {clipped_h} h "
                                     f"(relación DC/AC {pdc0_w / pac0_w:.2f})."})
     details = {"hourly": {"interval_start_utc": hourly.index[0].isoformat(), "step_minutes": 60,
-                          "pv_ac_kwh": [round(float(v), 6) for v in ac_kwh]}}
+                          "utc_offset_hours": ds["utc_offset_hours"], "timezone": ds["timezone"],
+                          "weather_kind": ds["kind"], "pv_ac_kwh": [round(float(v), 6) for v in ac_kwh]}}
     return calc_runs.finish(ctx, project_id, SIM_METHOD, inputs, outputs, sources=SIM_SOURCES, assumptions=assumptions,
                             warnings=warnings, errors=[], constraints=SIM_CONSTRAINTS, details=details)
 

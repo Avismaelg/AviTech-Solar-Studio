@@ -9,8 +9,8 @@ import sqlite3
 from collections.abc import Callable
 from pathlib import Path
 
-from . import (catalog, checks, contract, diagnosis, electrical, evidence, geometry, invoices, layout, loads,
-               measurements, profiles, projects, sizing, survey)
+from . import (calc_runs, catalog, checks, contract, diagnosis, electrical, evidence, geometry, invoices, layout,
+               loads, measurements, profiles, projects, sizing, survey)
 from .context import Context
 from .db import connect, migrate, transaction
 from .errors import EngineError
@@ -72,6 +72,8 @@ HANDLERS: dict[str, Handler] = {
     "weather.import": _lazy("weather", "import_weather"),
     "weather.list": _lazy("weather", "list_"),
     "calc.pv_simulation": _lazy("simulation", "calc_pv_simulation"),
+    "calc.energy_balance": _lazy("balance", "calc_energy_balance"),
+    "calc.list_runs": calc_runs.list_runs,
 }
 
 DB_FILENAME = "ases.sqlite"

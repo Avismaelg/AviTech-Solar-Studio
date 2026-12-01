@@ -1644,6 +1644,154 @@
           "maxLength": 1000
         }
       }
+    },
+    "calc.energy_balance": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "pv_run_id",
+        "dispatch_strategy",
+        "export_allowed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "pv_run_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "load_run_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "load_profile_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "battery_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "battery_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "initial_soc_percent": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "max_soc_percent": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "dispatch_strategy": {
+          "enum": [
+            "self_consumption"
+          ]
+        },
+        "export_allowed": {
+          "type": "boolean"
+        },
+        "daily_outage_windows": {
+          "type": "array",
+          "maxItems": 24,
+          "items": {
+            "type": "object",
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$"
+              }
+            }
+          }
+        },
+        "outage_events": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "type": "object",
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "start": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "end": {
+                "$ref": "#/$defs/timestamp"
+              }
+            }
+          }
+        },
+        "outage_source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        }
+      }
+    },
+    "calc.list_runs": {
+      "type": "object",
+      "required": [
+        "project_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "method_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
     }
   }
 }

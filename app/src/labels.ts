@@ -121,6 +121,23 @@ const LABELS: Record<string, string> = {
   close_mount_glass_glass: "Cercano al techo, vidrio-vidrio",
   open_rack_glass_polymer: "Estructura abierta, vidrio-polímero",
   insulated_back_glass_polymer: "Dorso aislado, vidrio-polímero",
+  load_energy: "Consumo",
+  pv_energy: "Producción FV (AC)",
+  pv_self_consumed: "FV aprovechada (carga + batería)",
+  grid_import: "Importado de la red",
+  grid_export: "Exportado a la red",
+  pv_curtailed: "FV recortada o perdida",
+  unserved_energy: "Energía no servida",
+  unserved_hours: "Horas con energía no servida",
+  outage_hours: "Horas de apagón",
+  self_sufficiency: "Autosuficiencia",
+  self_consumption: "Autoconsumo de la FV",
+  battery_charge: "Energía cargada en la batería",
+  battery_discharge: "Energía entregada por la batería",
+  battery_losses: "Pérdidas de la batería",
+  soc_min_reached: "SOC mínimo alcanzado",
+  soc_max_reached: "SOC máximo alcanzado",
+  battery_equivalent_cycles: "Ciclos equivalentes",
 };
 
 export const label = (code: string | null | undefined): string => (code == null ? "—" : LABELS[code] ?? code);
