@@ -9,7 +9,7 @@ import sqlite3
 from collections.abc import Callable
 from pathlib import Path
 
-from . import (calc_runs, catalog, checks, contract, diagnosis, economics, electrical, evidence, geometry, invoices,
+from . import (alternatives, calc_runs, catalog, checks, contract, diagnosis, economics, electrical, evidence, geometry, invoices,
                layout, loads, measurements, profiles, projects, sizing, survey)
 from .context import Context
 from .db import connect, migrate, transaction
@@ -75,6 +75,11 @@ HANDLERS: dict[str, Handler] = {
     "calc.energy_balance": _lazy("balance", "calc_energy_balance"),
     "calc.list_runs": calc_runs.list_runs,
     "calc.economics": economics.calc_economics,
+    "alternative.add": alternatives.add,
+    "alternative.update": alternatives.update,
+    "alternative.list": alternatives.list_,
+    "alternative.set_recommended": alternatives.set_recommended,
+    "calc.alternatives": alternatives.calc_compare,
 }
 
 DB_FILENAME = "ases.sqlite"

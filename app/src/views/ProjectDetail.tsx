@@ -2,6 +2,7 @@ import { useState } from "react";
 import { asEngineError, call, EngineError, Project, useQuery } from "../api";
 import { ErrorBox } from "../components/Messages";
 import { label } from "../labels";
+import { Alternatives } from "./Alternatives";
 import { Diagnosis } from "./Diagnosis";
 import { Economics } from "./Economics";
 import { Electrical } from "./Electrical";
@@ -25,6 +26,7 @@ const TABS = [
   ["electrical", "Eléctrico"],
   ["simulation", "Simulación"],
   ["economics", "Economía"],
+  ["alternatives", "Alternativas"],
   ["diagnosis", "Diagnóstico"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
@@ -100,6 +102,7 @@ export function ProjectDetail({ projectId, onBack, onOpen }:
       {tab === "electrical" && <Electrical projectId={projectId} />}
       {tab === "simulation" && <Simulation projectId={projectId} readOnly={readOnly} />}
       {tab === "economics" && <Economics projectId={projectId} />}
+      {tab === "alternatives" && <Alternatives projectId={projectId} readOnly={readOnly} />}
     </div>
   );
 }

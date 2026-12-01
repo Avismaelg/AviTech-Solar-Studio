@@ -2078,6 +2078,277 @@
           }
         }
       }
+    },
+    "alternative_config": {
+      "type": "object",
+      "required": [
+        "currency",
+        "module_id",
+        "module_count",
+        "inverter_id",
+        "inverter_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "module_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "module_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+        },
+        "inverter_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "inverter_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "battery_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "battery_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 100
+        },
+        "prices": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "module": {
+              "type": "object",
+              "required": [
+                "unit_cost",
+                "source"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "unit_cost": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000000.0
+                },
+                "source": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              }
+            },
+            "inverter": {
+              "type": "object",
+              "required": [
+                "unit_cost",
+                "source"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "unit_cost": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000000.0
+                },
+                "source": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              }
+            },
+            "battery": {
+              "type": "object",
+              "required": [
+                "unit_cost",
+                "source"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "unit_cost": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000000.0
+                },
+                "source": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              }
+            }
+          }
+        },
+        "accessories": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "required": [
+              "description",
+              "quantity",
+              "unit",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "$ref": "#/$defs/short_text"
+              },
+              "quantity": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1000000000.0
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "status": {
+                "enum": [
+                  "explicit",
+                  "pending"
+                ]
+              },
+              "unit_cost": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1000000000000.0
+              },
+              "cost_source": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000
+              }
+            }
+          }
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        }
+      }
+    },
+    "alternative.add": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "name",
+        "config"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "name": {
+          "$ref": "#/$defs/short_text"
+        },
+        "config": {
+          "$ref": "#/$defs/alternative_config"
+        }
+      }
+    },
+    "alternative.update": {
+      "type": "object",
+      "required": [
+        "alternative_id",
+        "config"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "alternative_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "name": {
+          "$ref": "#/$defs/short_text"
+        },
+        "config": {
+          "$ref": "#/$defs/alternative_config"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        }
+      }
+    },
+    "alternative.list": {
+      "type": "object",
+      "required": [
+        "project_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
+    },
+    "alternative.set_recommended": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "alternative_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "alternative_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        }
+      }
+    },
+    "calc.alternatives": {
+      "type": "object",
+      "required": [
+        "project_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
     }
   }
 }

@@ -25,6 +25,7 @@ import { ProjectList } from "./views/ProjectList";
 import { Loads } from "./views/Loads";
 import { parseEvents, parseWindows, Simulation } from "./views/Simulation";
 import { Economics, parseBlocks, parseCapex, parseReplacements } from "./views/Economics";
+import { Alternatives, parseAccessories } from "./views/Alternatives";
 
 const ok = (data: unknown, warnings: unknown[] = []) => ({
   contract_version: "1.0", request_id: "ui-1", engine_version: "0.1.0", status: "ok", data, warnings,
@@ -356,5 +357,38 @@ describe("Economics", () => {
     expect(await screen.findByText("Flujo de caja (DOP)")).toBeTruthy();
     expect(screen.getAllByText("Retorno simple")).toHaveLength(2);   // result row and sensitivity header
     expect(screen.getByText("+20 %")).toBeTruthy();
+  });
+});
+
+describe("Alternatives", () => {
+  const pid = "00000000-0000-4000-8000-000000000000";
+
+  it("parses explicit and pending accessories", () => {
+    expect(parseAccessories("Cable; 50; m; 120; cotización A\nEstructura; 1; lote; pendiente")).toEqual([
+      { description: "Cable", quantity: 50, unit: "m", status: "explicit", unit_cost: 120, cost_source: "cotización A" },
+      { description: "Estructura", quantity: 1, unit: "lote", status: "pending" }]);
+    expect(() => parseAccessories("Cable; 50")).toThrow(/no válido/);
+  });
+
+  it("marks infeasible alternatives and does not let them be recommended", async () => {
+    const config = { currency: "DOP", module_id: "m", module_count: 19, inverter_id: "i", inverter_count: 1 };
+    const alternatives = [{ alternative_id: "a", name: "C 19 módulos", config, recommended: false, updated_at: "x" },
+                          { alternative_id: "b", name: "A 16 módulos", config: { ...config, module_count: 16 }, recommended: false, updated_at: "x" }];
+    const evaluation = (id: string, name: string, feasibility: string, issues: unknown[]) => ({
+      alternative_id: id, name, recommended: false, currency: "DOP", feasibility, issues, bom: [],
+      metrics: { cost_complete: false, known_cost: 0, dc_power_kwp: 9.28 } });
+    const comparison = { ...baseResult, method: { ...baseResult.method, id: "alternatives_comparison" }, status: "preliminary",
+      outputs: [{ name: "infeasible_count", value: 1, unit: null }],
+      details: { alternatives: [
+        evaluation("a", "C 19 módulos", "infeasible", [{ severity: "blocking", code: "no_string_arrangement", message: "19 módulos no se reparten en strings iguales válidos" }]),
+        evaluation("b", "A 16 módulos", "feasible", []) ] } };
+    respond((_, args) => Promise.resolve(
+      args?.command === "alternative.list" ? ok({ alternatives }) : args?.command === "calc.alternatives" ? ok(comparison) : ok({ equipment: [] })));
+    render(<Alternatives projectId={pid} readOnly={false} />);
+    fireEvent.click(await screen.findByText("Comparar alternativas"));
+    expect(await screen.findByText("Inviable")).toBeTruthy();
+    expect(screen.getByText(/no se reparten en strings/)).toBeTruthy();
+    const buttons = screen.getAllByText("Recomendar") as HTMLButtonElement[];
+    expect(buttons.map((b) => b.disabled)).toEqual([true, false]);
   });
 });

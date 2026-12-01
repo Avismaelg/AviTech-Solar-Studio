@@ -156,3 +156,4 @@ label.req { color: var(--text); }
 
 table.list caption { text-align: left; font-weight: 600; margin: 0.8rem 0 0.3rem; }
 .negative { color: var(--danger, #b42318); }
+ul.issues { margin: 0.3rem 0 0; padding-left: 1.1rem; font-size: 0.85rem; }

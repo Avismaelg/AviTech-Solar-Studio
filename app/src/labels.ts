@@ -149,6 +149,10 @@ const LABELS: Record<string, string> = {
   irr: "Tasa interna de retorno (TIR)",
   simple_payback: "Retorno simple",
   discounted_payback: "Retorno descontado",
+  alternatives_count: "Alternativas",
+  feasible_count: "Factibles según comprobaciones",
+  unverified_count: "No verificadas",
+  infeasible_count: "Inviables",
 };
 
 export const label = (code: string | null | undefined): string => (code == null ? "—" : LABELS[code] ?? code);
